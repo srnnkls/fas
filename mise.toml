@@ -3,15 +3,9 @@ cue = "latest"
 "github:facebookincubator/scrut" = "0.4.2"
 "github:srnnkls/git-worktreeinclude" = "0.9.3"
 go = "1.26.2"
-"golangci-lint" = "2.11.4"
-hk = "2.4.0"
-pkl = "0.31.0"
 
 [env]
 CGO_ENABLED = "0"
-
-[hooks]
-postinstall = "hk install --mise"
 
 [tasks.build]
 description = "Build all Go packages"
@@ -23,7 +17,7 @@ run = "go install ./cmd/fas"
 
 [tasks.test]
 description = "Run unit + integration tests"
-run = "hk run test --all"
+depends = ["test-unit", "test-integration"]
 
 [tasks.test-unit]
 description = "Run Go unit tests"
@@ -41,14 +35,5 @@ export PATH="${GOBIN:-$(go env GOBIN)}:$(go env GOPATH)/bin:$PATH"
 scrut test -w . tests/*.md
 """
 
-[tasks.lint]
-description = "Run linters (gofmt, govet, golangci-lint, gomod-tidy)"
-run = "hk run lint --all"
-
-[tasks.fix]
-description = "Apply auto-fixes (gofmt, gofix)"
-run = "hk fix --all"
-
-[tasks.check]
-description = "Run lint + build + tests (full validation)"
-run = "hk check --all"
+[tasks.loqui]
+file = "git::https://github.com/srnnkls/loqui.git//bin/loqui?ref=5ff3928ce414ec42aef90f5cb76af7ef5f0eed9c"
