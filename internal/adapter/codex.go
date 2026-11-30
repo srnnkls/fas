@@ -63,10 +63,12 @@ type codexResponse struct {
 	HookSpecificOutput *codexHookOutput `json:"hookSpecificOutput,omitempty"`
 }
 
-var codexPermissionEvents = map[string]bool{"PreToolUse": true}
-var codexContextEvents = map[string]bool{
-	"PostToolUse": true, "UserPromptSubmit": true, "SubagentStart": true, "SessionStart": true,
-}
+var (
+	codexPermissionEvents = map[string]bool{"PreToolUse": true}
+	codexContextEvents    = map[string]bool{
+		"PostToolUse": true, "UserPromptSubmit": true, "SubagentStart": true, "SessionStart": true,
+	}
+)
 
 func (Codex) RenderOutput(out envelope.OutputEnvelope, event string) (json.RawMessage, error) {
 	reason := cmp.Or(strings.TrimSpace(out.UserReason), "Blocked by fas policy")

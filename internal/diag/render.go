@@ -13,7 +13,7 @@ import (
 // 1-based line number and column. It returns ok=false when the position is
 // unknown or the file is unavailable.
 type SourceCache interface {
-	LineAt(pos token.Pos) (line string, lineNum int, col int, ok bool)
+	LineAt(pos token.Pos) (line string, lineNum, col int, ok bool)
 }
 
 // tabWidth is the number of spaces each tab expands to in rendered snippets.

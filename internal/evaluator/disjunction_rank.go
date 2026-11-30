@@ -42,7 +42,7 @@ func hasConcreteArm(v cue.Value) bool {
 // and returns []diag.ArmResult sorted by Score descending; ties break by
 // source order via stable sort. Inner is left nil — T12 owns per-arm sub-
 // reason population for the renderer.
-func rankArms(arms []ast.Expr, ruleVal cue.Value, input cue.Value) []diag.ArmResult {
+func rankArms(arms []ast.Expr, ruleVal, input cue.Value) []diag.ArmResult {
 	_ = ruleVal
 	ctx := cuecontext.New()
 	inputKind := concreteOrIncompleteKind(input)

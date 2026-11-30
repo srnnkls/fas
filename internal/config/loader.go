@@ -887,7 +887,7 @@ func whenSyntax(when cue.Value) (ast.Expr, bool) {
 // decodeRule extracts a Rule from a cue.Value already unified with #Rule.
 // fieldVal is the original (pre-unification) rule value so the `when` AST
 // retains its source positions — unification drops positional metadata.
-func decodeRule(v cue.Value, fieldVal cue.Value) (Rule, error) {
+func decodeRule(v, fieldVal cue.Value) (Rule, error) {
 	var out Rule
 
 	if when := v.LookupPath(cue.ParsePath("when")); when.Exists() {

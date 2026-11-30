@@ -536,7 +536,7 @@ func isImportRef(id *ast.Ident) bool {
 func selectorPath(sel *ast.SelectorExpr) []ast.Node {
 	var reversed []ast.Node
 	reversed = append(reversed, sel.Sel)
-	var cur = sel.X
+	cur := sel.X
 	for {
 		s, ok := cur.(*ast.SelectorExpr)
 		if !ok {

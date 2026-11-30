@@ -61,7 +61,7 @@ func (ANSIPalette) Hint(s string) string     { return ansiBlue + s + ansiReset }
 // flag=always forces ANSI, flag=never forces NoColor, otherwise auto consults
 // isTTY and noColorEnv. Empty or unknown flag values default to auto so a
 // typo'd --color value never produces colored output on a pipe.
-func ResolveColorMode(flag string, isTTY bool, noColorEnv bool) Palette {
+func ResolveColorMode(flag string, isTTY, noColorEnv bool) Palette {
 	switch flag {
 	case "always":
 		return ANSIPalette{}

@@ -30,7 +30,7 @@ func (c *FileCache) Set(filename string, source []byte) {
 
 // LineAt returns the source line, 1-based line number, and 1-based column for
 // pos. ok is false for invalid positions or unreadable files.
-func (c *FileCache) LineAt(pos token.Pos) (line string, lineNum int, col int, ok bool) {
+func (c *FileCache) LineAt(pos token.Pos) (line string, lineNum, col int, ok bool) {
 	if !pos.IsValid() {
 		return "", 0, 0, false
 	}
@@ -52,7 +52,7 @@ func (c *FileCache) LineAt(pos token.Pos) (line string, lineNum int, col int, ok
 // FromArm frames, whose Spans are carried as plain coordinates rather than
 // token.Pos handles. Returns the source line plus the same line/col echoed
 // back (col passes through unchanged; the renderer applies expandTabs).
-func (c *FileCache) LineAtSpan(filename string, lineNum, col int) (line string, resolvedLine int, resolvedCol int, ok bool) {
+func (c *FileCache) LineAtSpan(filename string, lineNum, col int) (line string, resolvedLine, resolvedCol int, ok bool) {
 	if filename == "" || lineNum <= 0 {
 		return "", 0, 0, false
 	}

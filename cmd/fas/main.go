@@ -338,7 +338,7 @@ func writeExplainDiagnostics(w io.Writer, diags []diag.Diagnostic, format output
 // non-empty token. The scan is bounded to runExplain's arg slice so the
 // fast-path can decide precedence without constructing a full FlagSet (which
 // would force it to also declare every other explain flag).
-func extractCodeFlag(args []string) (code string, found bool, valid bool) {
+func extractCodeFlag(args []string) (code string, found, valid bool) {
 	for i := range args {
 		a := args[i]
 		switch {

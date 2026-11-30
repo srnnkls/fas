@@ -2831,7 +2831,8 @@ func TestRun_Vet_ValidRules_ExitZero(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--config", projectDir,
 			"--global-config", globalDir,
 		})
@@ -2857,7 +2858,8 @@ func TestRun_Vet_EmptyDirs_ExitZero(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--config", projectDir,
 			"--global-config", globalDir,
 		})
@@ -2878,7 +2880,8 @@ func TestRun_Vet_MalformedRule_ExitOne(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--config", projectDir,
 			"--global-config", globalDir,
 		})
@@ -2896,7 +2899,8 @@ func TestRun_Vet_ModifyRuleClaudeAdapter_ExitOne(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--harness", "claude",
 			"--config", projectDir,
 			"--global-config", globalDir,
@@ -2916,7 +2920,8 @@ func TestRun_Vet_UnknownHarness_ExitTwo(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--harness", "unknown",
 			"--config", projectDir,
 			"--global-config", globalDir,
@@ -2935,7 +2940,8 @@ func TestRun_Vet_FormatJSON_ExitZero(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--format", "json",
 			"--config", projectDir,
 			"--global-config", globalDir,
@@ -2967,7 +2973,8 @@ func TestRun_Vet_NoStdinNeeded(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--config", projectDir,
 			"--global-config", globalDir,
 		})
@@ -2998,7 +3005,8 @@ dup_rule: {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--config", projectDir,
 			"--global-config", globalDir,
 		})
@@ -3169,7 +3177,8 @@ func TestRun_Vet_PositionalArg_ExitTwo(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet", "./rules",
+		[]string{
+			"vet", "./rules",
 			"--config", projectDir,
 			"--global-config", globalDir,
 		})
@@ -3190,7 +3199,8 @@ func TestRun_Vet_FormatSARIF_EmitsSARIF(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--format", "sarif",
 			"--config", projectDir,
 			"--global-config", globalDir,
