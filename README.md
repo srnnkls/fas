@@ -335,20 +335,21 @@ shows a warning and lets the call through, matching fas's fail-open default.
 Pure Go, `CGO_ENABLED=0`. Developer tasks are exposed as
 [mise](https://mise.jdx.dev/) tasks (`mise tasks` lists them):
 
-| Task                       | What it runs                                          |
-|----------------------------|-------------------------------------------------------|
-| `mise run build`           | `go build ./...`                                      |
-| `mise run install`         | `go install ./cmd/fas`                                |
-| `mise run test`            | unit + scrut integration tests (via `hk run test`)    |
-| `mise run test-unit`       | `go test ./...`                                       |
-| `mise run test-integration`| [scrut](https://github.com/facebookincubator/scrut) over `tests/*.md` |
-| `mise run lint`            | gofmt, govet, golangci-lint, gomod-tidy (via `hk`)    |
-| `mise run fix`             | gofmt + `go fix` modernizer (via `hk`)                |
-| `mise run check`           | full validation: lint + build + tests + scrut        |
+| Task                        | What it runs                                          |
+|-----------------------------|-------------------------------------------------------|
+| `mise run loqui:check`      | every check: format, `go mod tidy`, golangci-lint, build, unit tests, scrut |
+| `mise run loqui:fix`        | formatters, `go mod tidy` and the `go fix` modernizer |
+| `mise run build`            | `go build ./...`                                      |
+| `mise run install`          | `go install ./cmd/fas`                                |
+| `mise run test`             | unit + scrut integration tests                        |
+| `mise run test-unit`        | `go test ./...`                                       |
+| `mise run test-integration` | [scrut](https://github.com/facebookincubator/scrut) over `tests/*.md` |
 
-`mise install` provisions the toolchain (Go, scrut, hk, golangci-lint, pkl)
-and registers the `pre-commit` hook. Bare `go build ./...` and `go test ./...`
-also work standalone.
+`mise install` provisions the toolchain and wires the git hooks through hk.
+`hk.pkl` holds the checks, on top of the [loqui](https://github.com/srnnkls/loqui)
+Go blueprint: a commit runs the fast ones, a push runs all of them, and CI runs
+`mise run loqui:check` on Linux and macOS. Bare `go build ./...` and
+`go test ./...` also work standalone.
 
 ## License
 
