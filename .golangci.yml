@@ -1,75 +1,69 @@
 version: "2"
 
+run:
+  tests: true
+  relative-path-mode: gomod
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    gofumpt:
+      extra:
+        group-params: true
+        clothe-returns: true
+    goimports:
+      local-prefixes:
+        - github.com/srnnkls/fas
+
 linters:
   default: standard
   enable:
-    - errcheck
+    - errorlint
+    - exhaustive
+    - forcetypeassert
+    - gochecksumtype
     - gocritic
-    - govet
-    - ineffassign
+    - godot
+    - gosec
     - nilerr
+    - nilnil
+    - nolintlint
     - perfsprint
     - prealloc
     - revive
-    - staticcheck
+    - unconvert
     - unparam
-    - unused
+    - usestdlibvars
     - wastedassign
-
+    - wrapcheck
   settings:
+    exhaustive:
+      default-signifies-exhaustive: false
     gocritic:
       enabled-tags:
         - diagnostic
         - style
         - performance
-        - opinionated
         - experimental
+        - opinionated
       disabled-checks:
         - hugeParam
         - paramTypeCombine
-        - whyNoLint
-
-    revive:
-      rules:
-        - name: blank-imports
-        - name: context-as-argument
-        - name: context-keys-type
-        - name: dot-imports
-        - name: early-return
-        - name: empty-block
-        - name: error-naming
-        - name: error-return
-        - name: error-strings
-        - name: errorf
-        - name: exported
-        - name: if-return
-        - name: increment-decrement
-        - name: indent-error-flow
-        - name: package-comments
-        - name: range
-        - name: receiver-naming
-        - name: redefines-builtin-id
-        - name: superfluous-else
-        - name: time-naming
-        - name: unexported-return
-        - name: unnecessary-stmt
-        - name: unreachable-code
-        - name: unused-parameter
-          disabled: true
-        - name: var-declaration
-        - name: var-naming
-
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+    nolintlint:
+      require-explanation: true
+      require-specific: true
     staticcheck:
       checks:
         - all
-
-    perfsprint:
-      int-conversion: true
-      err-error: true
-      errorf: true
-      sprintf1: true
-      strconcat: true
-
+    wrapcheck:
+      ignore-package-globs:
+        - github.com/srnnkls/fas/*
   exclusions:
     rules:
       - path: _test\.go
@@ -78,13 +72,6 @@ linters:
           - revive
           - unparam
 
-      # Internal packages and binary entrypoints don't need package doc comments
-      # or exported-symbol doc comments (not user-facing API).
-      - path: (^internal/|^cmd/)
-        linters:
-          - staticcheck
-        text: "ST1000:"
-      - path: (^internal/|^cmd/)
-        linters:
-          - revive
-        text: "(package-comments|exported):"
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

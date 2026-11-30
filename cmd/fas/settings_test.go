@@ -17,7 +17,7 @@ func writeUserSettings(t *testing.T, src string) string {
 		t.Setenv(name, "")
 	}
 	dir := filepath.Join(home, ".config", "fas")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o750); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "config.cue"), []byte(src), 0o600); err != nil {

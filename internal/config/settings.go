@@ -38,7 +38,7 @@ type settingsFile struct {
 
 // LoadSettings reads the settings file at path. A missing file yields zero Settings.
 func LoadSettings(path string) (Settings, error) {
-	src, err := os.ReadFile(path)
+	src, err := os.ReadFile(path) //nolint:gosec // G304: path is the user's settings file
 	if errors.Is(err, fs.ErrNotExist) {
 		return Settings{}, nil
 	}

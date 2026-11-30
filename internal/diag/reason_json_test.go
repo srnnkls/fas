@@ -241,7 +241,7 @@ func TestReasonJSON_SpanZeroValue(t *testing.T) {
 		t.Errorf("Span{} marshal = %s, want %s", b, wantSpan)
 	}
 	var decoded diag.Span
-	if err := json.Unmarshal(b, &decoded); err != nil {
+	if err = json.Unmarshal(b, &decoded); err != nil {
 		t.Fatalf("unmarshal Span{}: %v", err)
 	}
 	b2, err := json.Marshal(decoded)
@@ -287,7 +287,7 @@ func TestReasonJSON_LabelMultiReason(t *testing.T) {
 	var envelope struct {
 		Reasons []json.RawMessage `json:"reasons"`
 	}
-	if err := json.Unmarshal(first, &envelope); err != nil {
+	if err = json.Unmarshal(first, &envelope); err != nil {
 		t.Fatalf("unmarshal Label envelope: %v", err)
 	}
 	if got := len(envelope.Reasons); got != 3 {
@@ -299,7 +299,7 @@ func TestReasonJSON_LabelMultiReason(t *testing.T) {
 		var tag struct {
 			Type string `json:"type"`
 		}
-		if err := json.Unmarshal(raw, &tag); err != nil {
+		if err = json.Unmarshal(raw, &tag); err != nil {
 			t.Fatalf("reasons[%d] tag: %v", i, err)
 		}
 		if tag.Type != wantTags[i] {
@@ -309,7 +309,7 @@ func TestReasonJSON_LabelMultiReason(t *testing.T) {
 
 	// Round-trip: unmarshal the whole Label, remarshal, expect byte-identical.
 	var decoded diag.Label
-	if err := json.Unmarshal(first, &decoded); err != nil {
+	if err = json.Unmarshal(first, &decoded); err != nil {
 		t.Fatalf("unmarshal Label: %v", err)
 	}
 	if got := len(decoded.Reasons); got != 3 {

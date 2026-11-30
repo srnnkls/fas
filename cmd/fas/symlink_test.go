@@ -40,7 +40,7 @@ rule: {
 	}
 
 	settingsDir := filepath.Join(home, ".config", "fas")
-	if err := os.MkdirAll(settingsDir, 0o755); err != nil {
+	if err := os.MkdirAll(settingsDir, 0o750); err != nil {
 		t.Fatal(err)
 	}
 	settingsPath := filepath.Join(settingsDir, "config.cue")

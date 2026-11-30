@@ -65,10 +65,10 @@ deny_bar: {
 		if r.Then == nil {
 			t.Fatalf("rule %d has no Then action", i)
 		}
-		switch r.Then.Kind {
-		case config.ActionAllow:
+		if r.Then.Kind == config.ActionAllow {
 			allow = r
-		case config.ActionDeny:
+		}
+		if r.Then.Kind == config.ActionDeny {
 			deny = r
 		}
 	}
@@ -222,7 +222,7 @@ danger: {
 		tool_name:       "Bash"
 		tool_input: command: "rm -rf /"
 	}`)
-	if err := hit.Err(); err != nil {
+	if err = hit.Err(); err != nil {
 		t.Fatalf("compile matching input: %v", err)
 	}
 	matches, _, err := evaluator.Evaluate([]config.Rule{r}, hit)
@@ -238,7 +238,7 @@ danger: {
 		tool_name:       "Bash"
 		tool_input: command: "ls -la"
 	}`)
-	if err := miss.Err(); err != nil {
+	if err = miss.Err(); err != nil {
 		t.Fatalf("compile non-matching input: %v", err)
 	}
 	matches, _, err = evaluator.Evaluate([]config.Rule{r}, miss)
@@ -339,10 +339,10 @@ prompt_ask: {
 		if r.Then == nil {
 			t.Fatalf("rule %d has no Then action", i)
 		}
-		switch r.Then.Kind {
-		case config.ActionDeny:
+		if r.Then.Kind == config.ActionDeny {
 			denyR = r
-		case config.ActionAsk:
+		}
+		if r.Then.Kind == config.ActionAsk {
 			askR = r
 		}
 	}
@@ -362,7 +362,7 @@ prompt_ask: {
 		tool_name:       "Bash"
 		tool_input: parsed: targets: ["/etc/passwd"]
 	}`)
-	if err := sysHit.Err(); err != nil {
+	if err = sysHit.Err(); err != nil {
 		t.Fatalf("compile system-path input: %v", err)
 	}
 	matches, _, err := evaluator.Evaluate([]config.Rule{*denyR}, sysHit)
@@ -377,7 +377,7 @@ prompt_ask: {
 		hook_event_name: "UserPromptSubmit"
 		prompt:          "hello"
 	}`)
-	if err := promptHit.Err(); err != nil {
+	if err = promptHit.Err(); err != nil {
 		t.Fatalf("compile prompt input: %v", err)
 	}
 	matches, _, err = evaluator.Evaluate([]config.Rule{*askR}, promptHit)

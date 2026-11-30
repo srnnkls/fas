@@ -1,6 +1,7 @@
 package diag
 
 import (
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -13,7 +14,7 @@ import (
 // 1-based line number and column. It returns ok=false when the position is
 // unknown or the file is unavailable.
 type SourceCache interface {
-	LineAt(pos token.Pos) (line string, lineNum int, col int, ok bool)
+	LineAt(pos token.Pos) (line string, lineNum, col int, ok bool)
 }
 
 // tabWidth is the number of spaces each tab expands to in rendered snippets.
@@ -431,9 +432,10 @@ func severityWord(s Severity) string {
 		return "warning"
 	case SeverityNote:
 		return "note"
-	default:
+	case SeverityError:
 		return "error"
 	}
+	return "error"
 }
 
 func locationLine(primary Label, lineNum, col int, ok bool, palette Palette) string {
@@ -443,8 +445,14 @@ func locationLine(primary Label, lineNum, col int, ok bool, palette Palette) str
 	if !ok {
 		return "  --> position unknown"
 	}
-	coords := primary.Pos.Filename() + ":" + strconv.Itoa(lineNum) + ":" + strconv.Itoa(col)
+	coords := displayPath(primary.Pos.Filename()) + ":" + strconv.Itoa(lineNum) + ":" + strconv.Itoa(col)
 	return "  --> " + palette.Location(coords)
+}
+
+// displayPath renders a source file name with forward slashes, so
+// diagnostics read the same on every OS and SARIF URIs stay valid.
+func displayPath(name string) string {
+	return filepath.ToSlash(name)
 }
 
 func carets(n int) string {

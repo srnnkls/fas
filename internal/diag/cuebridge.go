@@ -8,14 +8,14 @@ import (
 	"cuelang.org/go/cue/token"
 )
 
-// DiagError adapts a Diagnostic to Go's standard error contract so load-time
+// Error adapts a Diagnostic to Go's standard error contract so load-time
 // and lint-time callers can keep using error-returning signatures while
 // downstream code recovers the structured diagnostic via errors.As.
 //
 // The adapter renders through the shared diag.Render pipeline; callers that
-// already hold a SourceCache can reuse it, otherwise DiagError lazily builds a
+// already hold a SourceCache can reuse it, otherwise Error lazily builds a
 // private FileCache backed by os.ReadFile.
-type DiagError struct {
+type Error struct {
 	// D is the structured diagnostic. Consumers reach it via errors.As and
 	// then read D.Code, D.Primary, D.Help, etc.
 	D Diagnostic
@@ -29,13 +29,13 @@ type DiagError struct {
 	Cause error
 }
 
-// defaultCache is shared across DiagError instances that did not receive a
+// defaultCache is shared across Error instances that did not receive a
 // caller-supplied cache; disk reads are memoised for the life of the process.
 var defaultCache = NewFileCache()
 
 // Error renders the diagnostic as a multi-line Rust-style string using the
 // attached SourceCache (or a process-wide file cache as a fallback).
-func (e *DiagError) Error() string {
+func (e *Error) Error() string {
 	if e == nil {
 		return ""
 	}
@@ -48,18 +48,18 @@ func (e *DiagError) Error() string {
 
 // Unwrap surfaces the underlying error so errors.Is / errors.As continue to
 // traverse into CUE's error tree.
-func (e *DiagError) Unwrap() error {
+func (e *Error) Unwrap() error {
 	if e == nil {
 		return nil
 	}
 	return e.Cause
 }
 
-// NewDiagError constructs a DiagError from a Diagnostic; Src and Cause may be
+// NewError constructs an Error from a Diagnostic; Src and Cause may be
 // nil. The nil-guarded constructor gives callers a single spelling rather than
 // spreading literal composite constructions across packages.
-func NewDiagError(d Diagnostic, src SourceCache, cause error) *DiagError {
-	return &DiagError{D: d, Src: src, Cause: cause}
+func NewError(d Diagnostic, src SourceCache, cause error) *Error {
+	return &Error{D: d, Src: src, Cause: cause}
 }
 
 // FromCueError converts a CUE diagnostic chain into a structured Diagnostic.

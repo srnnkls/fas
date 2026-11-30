@@ -16,11 +16,13 @@ type Codex struct{}
 
 var _ Adapter = Codex{}
 
+// Name returns the harness identifier used to select this adapter on the CLI.
 func (Codex) Name() string { return "codex" }
 
 // AllowsModify is false: Codex requires allow for updatedInput but rejects allow itself.
 func (Codex) AllowsModify() bool { return false }
 
+// ParseInput normalizes a Codex hook JSON payload into envelope.Input.
 func (Codex) ParseInput(raw json.RawMessage) (*envelope.Input, error) {
 	trimmed := bytes.TrimSpace(raw)
 	if len(trimmed) == 0 || trimmed[0] != '{' {
@@ -63,15 +65,18 @@ type codexResponse struct {
 	HookSpecificOutput *codexHookOutput `json:"hookSpecificOutput,omitempty"`
 }
 
-var codexPermissionEvents = map[string]bool{"PreToolUse": true}
-var codexContextEvents = map[string]bool{
-	"PostToolUse": true, "UserPromptSubmit": true, "SubagentStart": true, "SessionStart": true,
-}
+var (
+	codexPermissionEvents = map[string]bool{"PreToolUse": true}
+	codexContextEvents    = map[string]bool{
+		"PostToolUse": true, "UserPromptSubmit": true, "SubagentStart": true, "SessionStart": true,
+	}
+)
 
+// RenderOutput renders an OutputEnvelope as a Codex hook response.
 func (Codex) RenderOutput(out envelope.OutputEnvelope, event string) (json.RawMessage, error) {
 	reason := cmp.Or(strings.TrimSpace(out.UserReason), "Blocked by fas policy")
 	if event == "UserPromptSubmit" && out.Category != envelope.Allowing {
-		return json.Marshal(codexResponse{Decision: "block", Reason: reason})
+		return renderJSON(codexResponse{Decision: "block", Reason: reason})
 	}
 	hso := codexHookOutput{HookEventName: event, AdditionalContext: out.AdditionalContext}
 	switch {
@@ -87,5 +92,5 @@ func (Codex) RenderOutput(out envelope.OutputEnvelope, event string) (json.RawMe
 	default:
 		return json.RawMessage("{}"), nil
 	}
-	return json.Marshal(codexResponse{HookSpecificOutput: &hso})
+	return renderJSON(codexResponse{HookSpecificOutput: &hso})
 }

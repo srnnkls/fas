@@ -524,7 +524,7 @@ func TestEvaluate_BashInput_EndToEnd(t *testing.T) {
 	}
 	ctx := cuecontext.New()
 	input := ctx.CompileBytes(j, cue.Filename("enriched.json"))
-	if err := input.Err(); err != nil {
+	if err = input.Err(); err != nil {
 		t.Fatalf("compile enriched: %v", err)
 	}
 

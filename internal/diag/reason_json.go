@@ -114,34 +114,39 @@ type provenanceWire struct {
 	Snippet string `json:"snippet"`
 }
 
+// MarshalJSON encodes the reason in its tagged wire form.
 func (r KindMismatch) MarshalJSON() ([]byte, error) {
-	return json.Marshal(kindMismatchWire{
+	return encodeWire(kindMismatchWire{
 		Type: tagKindMismatch, Want: kindToString(r.Want), Got: kindToString(r.Got), Actual: r.Actual,
 	})
 }
 
+// MarshalJSON encodes the reason in its tagged wire form.
 func (r BoundViolation) MarshalJSON() ([]byte, error) {
-	return json.Marshal(boundViolationWire{
+	return encodeWire(boundViolationWire{
 		Type: tagBoundViolation, Op: r.Op, Bound: r.Bound, Actual: r.Actual, Distance: r.Distance,
 	})
 }
 
+// MarshalJSON encodes the reason in its tagged wire form.
 func (r RegexMismatch) MarshalJSON() ([]byte, error) {
-	return json.Marshal(regexMismatchWire{
+	return encodeWire(regexMismatchWire{
 		Type: tagRegexMismatch, Pattern: r.Pattern, Input: r.Input, DivergeAt: r.DivergeAt,
 	})
 }
 
+// MarshalJSON encodes the reason in its tagged wire form.
 func (r ConjunctFailed) MarshalJSON() ([]byte, error) {
 	sub, err := marshalReason(r.Sub)
 	if err != nil {
 		return nil, err
 	}
-	return json.Marshal(conjunctFailedWire{
+	return encodeWire(conjunctFailedWire{
 		Type: tagConjunctFailed, Expr: r.Expr, Span: r.Span, Sub: sub,
 	})
 }
 
+// MarshalJSON encodes the reason in its tagged wire form.
 func (r DisjunctionFailed) MarshalJSON() ([]byte, error) {
 	arms := make([]armResultWire, len(r.Arms))
 	for i, a := range r.Arms {
@@ -153,23 +158,34 @@ func (r DisjunctionFailed) MarshalJSON() ([]byte, error) {
 			Arm: a.Arm, Span: a.Span, Inner: inner, Score: a.Score,
 		}
 	}
-	return json.Marshal(disjunctionFailedWire{Type: tagDisjunctionFailed, Arms: arms})
+	return encodeWire(disjunctionFailedWire{Type: tagDisjunctionFailed, Arms: arms})
 }
 
+// MarshalJSON encodes the reason in its tagged wire form.
 func (r KeyMissing) MarshalJSON() ([]byte, error) {
 	keys := r.AvailableKeys
 	if keys == nil {
 		keys = []string{}
 	}
-	return json.Marshal(keyMissingWire{
+	return encodeWire(keyMissingWire{
 		Type: tagKeyMissing, Key: r.Key, AvailableKeys: keys, Suggestion: r.Suggestion,
 	})
 }
 
+// MarshalJSON encodes the reason in its tagged wire form.
 func (r Provenance) MarshalJSON() ([]byte, error) {
-	return json.Marshal(provenanceWire{
+	return encodeWire(provenanceWire{
 		Type: tagProvenance, Span: r.Span, Snippet: r.Snippet,
 	})
+}
+
+// encodeWire encodes the wire form of a reason or label.
+func encodeWire(wire any) ([]byte, error) {
+	raw, err := json.Marshal(wire)
+	if err != nil {
+		return nil, fmt.Errorf("encode %T: %w", wire, err)
+	}
+	return raw, nil
 }
 
 // marshalReason returns the JSON encoding of a possibly-nil Reason as a raw
@@ -178,7 +194,7 @@ func marshalReason(r Reason) (json.RawMessage, error) {
 	if r == nil {
 		return json.RawMessage("null"), nil
 	}
-	return json.Marshal(r)
+	return encodeWire(r)
 }
 
 // UnmarshalReason dispatches on the "type" tag to construct the concrete
@@ -186,7 +202,7 @@ func marshalReason(r Reason) (json.RawMessage, error) {
 // does not silently flow through older readers.
 func UnmarshalReason(data []byte) (Reason, error) {
 	if len(bytes.TrimSpace(data)) == 0 || bytes.Equal(bytes.TrimSpace(data), []byte("null")) {
-		return nil, nil
+		return nil, nil //nolint:nilnil // JSON null is the absent Reason that marshalReason writes as null
 	}
 	var probe struct {
 		Type string `json:"type"`
@@ -309,7 +325,7 @@ func (l Label) MarshalJSON() ([]byte, error) {
 			w.Reasons[i] = raw
 		}
 	}
-	return json.Marshal(w)
+	return encodeWire(w)
 }
 
 // UnmarshalJSON parses the Label envelope. Positions cannot be reconstructed
@@ -318,7 +334,7 @@ func (l Label) MarshalJSON() ([]byte, error) {
 func (l *Label) UnmarshalJSON(data []byte) error {
 	var w labelWire
 	if err := json.Unmarshal(data, &w); err != nil {
-		return err
+		return fmt.Errorf("decode label: %w", err)
 	}
 	l.Pos = token.NoPos
 	l.Len = w.Len

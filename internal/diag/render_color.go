@@ -16,10 +16,17 @@ type Palette interface {
 // Render entry point so existing callers see byte-identical output.
 type NoColorPalette struct{}
 
+// Severity returns s unchanged.
 func (NoColorPalette) Severity(s string) string { return s }
-func (NoColorPalette) Caret(s string) string    { return s }
+
+// Caret returns s unchanged.
+func (NoColorPalette) Caret(s string) string { return s }
+
+// Location returns s unchanged.
 func (NoColorPalette) Location(s string) string { return s }
-func (NoColorPalette) Hint(s string) string     { return s }
+
+// Hint returns s unchanged.
+func (NoColorPalette) Hint(s string) string { return s }
 
 // ANSIPalette applies SGR escapes per span class:
 //
@@ -41,6 +48,7 @@ const (
 	ansiDim    = "\x1b[2m"
 )
 
+// Severity returns s in its ANSI color.
 func (ANSIPalette) Severity(s string) string {
 	switch s {
 	case "warning":
@@ -52,16 +60,21 @@ func (ANSIPalette) Severity(s string) string {
 	}
 }
 
-func (ANSIPalette) Caret(s string) string    { return ansiRed + s + ansiReset }
+// Caret returns s in its ANSI color.
+func (ANSIPalette) Caret(s string) string { return ansiRed + s + ansiReset }
+
+// Location returns s in its ANSI color.
 func (ANSIPalette) Location(s string) string { return ansiDim + s + ansiReset }
-func (ANSIPalette) Hint(s string) string     { return ansiBlue + s + ansiReset }
+
+// Hint returns s in its ANSI color.
+func (ANSIPalette) Hint(s string) string { return ansiBlue + s + ansiReset }
 
 // ResolveColorMode picks a palette from the CLI flag value, whether stdout is
 // a TTY, and whether NO_COLOR is set in the environment. Precedence:
 // flag=always forces ANSI, flag=never forces NoColor, otherwise auto consults
 // isTTY and noColorEnv. Empty or unknown flag values default to auto so a
 // typo'd --color value never produces colored output on a pipe.
-func ResolveColorMode(flag string, isTTY bool, noColorEnv bool) Palette {
+func ResolveColorMode(flag string, isTTY, noColorEnv bool) Palette {
 	switch flag {
 	case "always":
 		return ANSIPalette{}

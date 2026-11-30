@@ -1,6 +1,7 @@
 package tests
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -63,8 +64,7 @@ func TestPoliciesDoNotInlineStdlibRegexes(t *testing.T) {
 		if e.IsDir() || !strings.HasSuffix(e.Name(), ".cue") {
 			continue
 		}
-		path := filepath.Join(dir, e.Name())
-		src, err := os.ReadFile(path)
+		src, err := fs.ReadFile(os.DirFS(dir), e.Name())
 		if err != nil {
 			t.Fatalf("read %s: %v", e.Name(), err)
 		}

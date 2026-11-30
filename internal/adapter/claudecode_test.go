@@ -182,7 +182,7 @@ func TestClaudeCode_ParseInput_PostToolUse_CapturesToolResponse(t *testing.T) {
 	if err := json.Unmarshal(in.ToolResponse, &decoded); err != nil {
 		t.Fatalf("ToolResponse is not valid JSON: %v", err)
 	}
-	if got, ok := decoded["numFiles"]; !ok || got.(float64) != 0 {
+	if got, ok := decoded["numFiles"].(float64); !ok || got != 0 {
 		t.Errorf("ToolResponse.numFiles = %v, want 0", got)
 	}
 }

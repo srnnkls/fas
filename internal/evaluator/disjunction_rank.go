@@ -1,6 +1,7 @@
 package evaluator
 
 import (
+	"fmt"
 	"math"
 	"sort"
 
@@ -42,7 +43,7 @@ func hasConcreteArm(v cue.Value) bool {
 // and returns []diag.ArmResult sorted by Score descending; ties break by
 // source order via stable sort. Inner is left nil — T12 owns per-arm sub-
 // reason population for the renderer.
-func rankArms(arms []ast.Expr, ruleVal cue.Value, input cue.Value) []diag.ArmResult {
+func rankArms(arms []ast.Expr, ruleVal, input cue.Value) []diag.ArmResult {
 	_ = ruleVal
 	ctx := cuecontext.New()
 	inputKind := concreteOrIncompleteKind(input)
@@ -222,7 +223,7 @@ func numericFloat(v cue.Value) (float64, error) {
 	}
 	i, err := v.Int64()
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("read number: %w", err)
 	}
 	return float64(i), nil
 }

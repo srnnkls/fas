@@ -1,6 +1,7 @@
 package cue_test
 
 import (
+	"io/fs"
 	"os"
 	"strings"
 	"sync"
@@ -116,7 +117,7 @@ func FuzzRecursiveFlag(f *testing.F) {
 // parallels loadCorpus (which needs *testing.T) at the *testing.F level.
 func fuzzSeedTokens(f *testing.F, name string) []string {
 	f.Helper()
-	data, err := os.ReadFile("testdata/" + name)
+	data, err := fs.ReadFile(os.DirFS("testdata"), name)
 	if err != nil {
 		f.Fatalf("read corpus %s: %v", name, err)
 	}

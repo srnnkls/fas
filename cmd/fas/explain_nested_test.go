@@ -95,7 +95,7 @@ func TestRun_Explain_NestedRuleAttributesAndRendersSource(t *testing.T) {
 	if !strings.Contains(stderr, "rule_id: sec_git") {
 		t.Errorf("nested rule diagnostic must attribute rule_id `sec_git`; stderr=%q", stderr)
 	}
-	if !strings.Contains(stderr, filepath.Join("security", "git.cue")) {
+	if !strings.Contains(stderr, "security/git.cue") {
 		t.Errorf("diagnostic must reference the subdir file path security/git.cue; stderr=%q", stderr)
 	}
 	// The offending source line is rendered into the frame: primeFileCache
@@ -142,14 +142,14 @@ func TestRun_Explain_SameBasenameSubdirsDoNotCrossAttribute(t *testing.T) {
 	// Each rule_id's own block must carry its own source line and path, and
 	// must NOT carry the other rule's source line.
 	if !strings.Contains(sec, "secflag: present: true") ||
-		!strings.Contains(sec, filepath.Join("security", "git.cue")) {
+		!strings.Contains(sec, "security/git.cue") {
 		t.Errorf("sec_git block must render security/git.cue source line; block=%q", sec)
 	}
 	if strings.Contains(sec, "netflag: present: true") {
 		t.Errorf("sec_git block must NOT carry net/git.cue source line (cross-attribution); block=%q", sec)
 	}
 	if !strings.Contains(net, "netflag: present: true") ||
-		!strings.Contains(net, filepath.Join("net", "git.cue")) {
+		!strings.Contains(net, "net/git.cue") {
 		t.Errorf("net_git block must render net/git.cue source line; block=%q", net)
 	}
 	if strings.Contains(net, "secflag: present: true") {

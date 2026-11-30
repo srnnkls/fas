@@ -25,6 +25,7 @@ import (
 // ActionKind identifies which gate or effect an action represents.
 type ActionKind string
 
+// The action kinds a rule's `then` clause names.
 const (
 	ActionDeny   ActionKind = "deny"
 	ActionAsk    ActionKind = "ask"
@@ -145,12 +146,12 @@ func LoadRulesWith(dir string, opts LoadOptions) ([]Rule, []string, error) {
 
 	pkgs := make([]packageOrigins, 0, len(pkgDirs))
 	for _, pkgDir := range pkgDirs {
-		pkg, err := parsePackageDir(dir, pkgDir)
-		if err != nil {
-			return nil, nil, err
+		pkg, found, parseErr := parsePackageDir(dir, pkgDir)
+		if parseErr != nil {
+			return nil, nil, parseErr
 		}
-		if pkg != nil {
-			pkgs = append(pkgs, *pkg)
+		if found {
+			pkgs = append(pkgs, pkg)
 		}
 	}
 
@@ -198,7 +199,7 @@ func discoverPackageDirs(root string, follow bool) (dirs, skipped []string, err 
 			}
 			rel, err := filepath.Rel(physical, p)
 			if err != nil {
-				return err
+				return fmt.Errorf("relate %s to %s: %w", p, physical, err)
 			}
 			lp := filepath.Join(logical, rel)
 			if lp != root && (d.IsDir() || d.Type()&fs.ModeSymlink != 0) && isPrunedDir(d.Name()) {
@@ -218,7 +219,7 @@ func discoverPackageDirs(root string, follow bool) (dirs, skipped []string, err 
 					}
 					target, err := filepath.EvalSymlinks(p)
 					if err != nil {
-						return err
+						return fmt.Errorf("resolve symlink %s: %w", p, err)
 					}
 					if _, ok := visited[target]; ok {
 						return nil
@@ -262,11 +263,11 @@ type packageOrigins struct {
 
 // parsePackageDir reads and parses the `.cue` files directly in pkgDir into a
 // package, assigning per-dir virtual names and sorting by module-relative path.
-// It returns nil if the dir holds no rule files.
-func parsePackageDir(rootDir, pkgDir string) (*packageOrigins, error) {
+// found is false when the dir holds no rule files.
+func parsePackageDir(rootDir, pkgDir string) (pkg packageOrigins, found bool, err error) {
 	entries, err := os.ReadDir(pkgDir)
 	if err != nil {
-		return nil, fmt.Errorf("read rules dir %s: %w", pkgDir, err)
+		return packageOrigins{}, false, fmt.Errorf("read rules dir %s: %w", pkgDir, err)
 	}
 
 	names := make([]string, 0, len(entries))
@@ -282,20 +283,20 @@ func parsePackageDir(rootDir, pkgDir string) (*packageOrigins, error) {
 	slices.Sort(names)
 
 	if len(names) == 0 {
-		return nil, nil
+		return packageOrigins{}, false, nil
 	}
 
 	origins := make([]fileOrigin, 0, len(names))
 	for _, name := range names {
 		rulePath := filepath.Join(pkgDir, name)
-		src, err := os.ReadFile(rulePath)
+		src, err := os.ReadFile(rulePath) //nolint:gosec // G304: rulePath is a rule file in the user's configured rules directory
 		if err != nil {
-			return nil, fmt.Errorf("read %s: %w", rulePath, err)
+			return packageOrigins{}, false, fmt.Errorf("read %s: %w", rulePath, err)
 		}
 
 		origin, err := parseFileOrigin(rulePath, src)
 		if err != nil {
-			return nil, err
+			return packageOrigins{}, false, err
 		}
 		origins = append(origins, origin)
 	}
@@ -306,7 +307,7 @@ func parsePackageDir(rootDir, pkgDir string) (*packageOrigins, error) {
 		return CompareModulePath(moduleRelPath(rootDir, a.path), moduleRelPath(rootDir, b.path))
 	})
 
-	return &packageOrigins{subpath: packageSubpath(rootDir, pkgDir), origins: origins}, nil
+	return packageOrigins{subpath: packageSubpath(rootDir, pkgDir), origins: origins}, true, nil
 }
 
 // packageSubpath maps a package dir to its slash-separated module-relative
@@ -507,7 +508,7 @@ func packageDecl(file *ast.File) *ast.Package {
 	return nil
 }
 
-// packageClauseError builds the E0505 *diag.DiagError naming the files that
+// packageClauseError builds the E0505 *diag.Error naming the files that
 // declare divergent explicit `package` clauses.
 func packageClauseError(offending []string) error {
 	d := diag.Diagnostic{
@@ -517,7 +518,7 @@ func packageClauseError(offending []string) error {
 			strings.Join(offending, ", "),
 		Help: diag.E0505.Help,
 	}
-	return diag.NewDiagError(d, nil, nil)
+	return diag.NewError(d, nil, nil)
 }
 
 // checkDuplicateRuleNames rejects the same plain top-level rule label appearing
@@ -537,7 +538,7 @@ func checkDuplicateRuleNames(rootDir string, origins []fileOrigin) error {
 	return nil
 }
 
-// duplicateRuleNameError builds the E0504 *diag.DiagError naming both files that
+// duplicateRuleNameError builds the E0504 *diag.Error naming both files that
 // declare name. prev and cur are module-relative paths, so two same-basename
 // files in different subdirs stay unambiguous (`security/dup.cue`).
 func duplicateRuleNameError(name, prev, cur string) error {
@@ -548,7 +549,7 @@ func duplicateRuleNameError(name, prev, cur string) error {
 			name, prev, cur),
 		Help: diag.E0504.Help,
 	}
-	return diag.NewDiagError(d, nil, nil)
+	return diag.NewError(d, nil, nil)
 }
 
 // buildSharedOverlay hosts EVERY discovered package at its module-relative path
@@ -721,7 +722,7 @@ func extractPackageRules(dir string, ruleDef, merged cue.Value, origins []fileOr
 // rule corpus). The depth guard is a cheap backstop against pathological nesting.
 func whenFieldErr(v cue.Value, depth int) error {
 	if err := v.Err(); err != nil {
-		return err
+		return err //nolint:wrapcheck // wrapFieldLoadError reads the CUE error's positions; a wrapper would hide them
 	}
 	if depth > 64 {
 		return nil
@@ -741,7 +742,7 @@ func whenFieldErr(v cue.Value, depth int) error {
 }
 
 // wrapRuleLoadError converts a CUE diagnostic at file scope into a structured
-// *diag.DiagError. The rule file path is prepended to the Diagnostic's Title
+// *diag.Error. The rule file path is prepended to the Diagnostic's Title
 // so rendered output carries the path even when FromCueError could not resolve
 // a primary source position (e.g. errors promoted without location metadata).
 //
@@ -751,11 +752,11 @@ func whenFieldErr(v cue.Value, depth int) error {
 func wrapRuleLoadError(rulePath string, err error) error {
 	d := diag.FromCueError(err)
 	d.Title = fmt.Sprintf("%s: %s", rulePath, d.Title)
-	return diag.NewDiagError(d, nil, err)
+	return diag.NewError(d, nil, err)
 }
 
 // wrapFieldLoadError converts a CUE diagnostic for a specific top-level field
-// into a structured *diag.DiagError. The file path and the offending field
+// into a structured *diag.Error. The file path and the offending field
 // name both appear in the rendered Title so existing substring assertions
 // ("halt" / "#Action" / "helpers" / "nonexistentDef") continue to match.
 func wrapFieldLoadError(rulePath, field string, err error, notes ...*diag.Label) error {
@@ -766,7 +767,7 @@ func wrapFieldLoadError(rulePath, field string, err error, notes ...*diag.Label)
 			d.Notes = append(d.Notes, *n)
 		}
 	}
-	return diag.NewDiagError(d, nil, err)
+	return diag.NewError(d, nil, err)
 }
 
 // buildStdlibOverlay materializes the embedded fas stdlib inside the
@@ -810,7 +811,7 @@ func buildStdlibOverlay() (map[string]load.Source, error) {
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("walk embedded stdlib: %w", err)
 	}
 	if len(overlay) == 0 {
 		return nil, errors.New("embedded fas stdlib is empty")
@@ -887,7 +888,7 @@ func whenSyntax(when cue.Value) (ast.Expr, bool) {
 // decodeRule extracts a Rule from a cue.Value already unified with #Rule.
 // fieldVal is the original (pre-unification) rule value so the `when` AST
 // retains its source positions — unification drops positional metadata.
-func decodeRule(v cue.Value, fieldVal cue.Value) (Rule, error) {
+func decodeRule(v, fieldVal cue.Value) (Rule, error) {
 	var out Rule
 
 	if when := v.LookupPath(cue.ParsePath("when")); when.Exists() {
@@ -1082,10 +1083,10 @@ func readInt(v cue.Value, field string, dst *int) error {
 func decodeMap(v cue.Value) (map[string]any, error) {
 	var raw any
 	if err := v.Decode(&raw); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("decode map: %w", err)
 	}
 	if raw == nil {
-		return nil, nil
+		return nil, nil //nolint:nilnil // a CUE null decodes to a nil map, which callers store as no value
 	}
 	m, ok := raw.(map[string]any)
 	if !ok {

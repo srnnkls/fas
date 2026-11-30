@@ -2,6 +2,7 @@ package adapter
 
 import (
 	"encoding/json"
+	"fmt"
 
 	"github.com/srnnkls/fas/internal/envelope"
 )
@@ -15,4 +16,13 @@ type Adapter interface {
 	ParseInput(raw json.RawMessage) (*envelope.Input, error)
 	RenderOutput(out envelope.OutputEnvelope, hookEventName string) (json.RawMessage, error)
 	AllowsModify() bool
+}
+
+// renderJSON encodes a vendor hook response.
+func renderJSON(resp any) (json.RawMessage, error) {
+	raw, err := json.Marshal(resp)
+	if err != nil {
+		return nil, fmt.Errorf("render %T: %w", resp, err)
+	}
+	return raw, nil
 }

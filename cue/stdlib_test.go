@@ -1,6 +1,7 @@
 package cue_test
 
 import (
+	"fmt"
 	"io/fs"
 	"path"
 	"path/filepath"
@@ -87,7 +88,7 @@ func stdlibOverlay(t *testing.T) map[string]load.Source {
 		}
 		data, err := fs.ReadFile(stdlib, p)
 		if err != nil {
-			return err
+			return fmt.Errorf("read embedded %s: %w", p, err)
 		}
 		overlay[filepath.Join(pkgRoot, filepath.FromSlash(p))] = load.FromBytes(data)
 		return nil

@@ -10,16 +10,16 @@ import (
 	"github.com/srnnkls/fas/internal/diag"
 )
 
-// recoverMergeDiags returns every *diag.DiagError reachable from err,
+// recoverMergeDiags returns every *diag.Error reachable from err,
 // descending both the Unwrap() []error and Unwrap() error lanes.
-func recoverMergeDiags(err error) []*diag.DiagError {
-	var out []*diag.DiagError
+func recoverMergeDiags(err error) []*diag.Error {
+	var out []*diag.Error
 	var walk func(e error)
 	walk = func(e error) {
 		if e == nil {
 			return
 		}
-		if de, ok := errors.AsType[*diag.DiagError](e); ok {
+		if de, ok := errors.AsType[*diag.Error](e); ok {
 			out = append(out, de)
 		}
 		if multi, ok := e.(interface{ Unwrap() []error }); ok {
@@ -38,7 +38,7 @@ func recoverMergeDiags(err error) []*diag.DiagError {
 
 // diagMentionsFile reports whether de attributes itself to base via its
 // primary position filename or its file-anchored Title.
-func diagMentionsFile(de *diag.DiagError, base string) bool {
+func diagMentionsFile(de *diag.Error, base string) bool {
 	if pos := de.D.Primary.Pos; pos.IsValid() {
 		if filepath.Base(pos.Filename()) == base {
 			return true
@@ -48,7 +48,7 @@ func diagMentionsFile(de *diag.DiagError, base string) bool {
 }
 
 // CRP-003 invariant: two distinct broken rules in two merged files surface as
-// >=2 recoverable DiagErrors, each naming its OWN file (no collapse/misattribution).
+// >=2 recoverable diag.Error values, each naming its OWN file (no collapse/misattribution).
 func TestLoadRules_CRP003_MultiFaultAcrossFiles_SurfacesPerFileDiagErrors(t *testing.T) {
 	const aSrc = `package rules
 
@@ -85,7 +85,7 @@ b_broken: {
 
 	diags := recoverMergeDiags(err)
 	if len(diags) < 2 {
-		t.Fatalf("expected >=2 recoverable *diag.DiagError from the merged package, got %d (err=%v)",
+		t.Fatalf("expected >=2 recoverable *diag.Error from the merged package, got %d (err=%v)",
 			len(diags), err)
 	}
 
@@ -125,7 +125,7 @@ lonely_broken: {
 
 	diags := recoverMergeDiags(err)
 	if len(diags) == 0 {
-		t.Fatalf("expected at least one *diag.DiagError, got none (err=%v)", err)
+		t.Fatalf("expected at least one *diag.Error, got none (err=%v)", err)
 	}
 
 	var found bool

@@ -12,6 +12,7 @@ type CodeInfo struct {
 
 // E01xx — rule load.
 
+// E0101 — The `then` block does not conform to the action schema.
 var E0101 = CodeInfo{
 	Code: "E0101",
 	Help: `The ` + "`then`" + ` block does not conform to the action schema.
@@ -22,6 +23,7 @@ a wrong type, or an unknown action kind will surface here. Check the
 action's required fields against the rule definition.`,
 }
 
+// E0102 — The `then.kind` value names an action that fas does not recognize.
 var E0102 = CodeInfo{
 	Code: "E0102",
 	Help: `The ` + "`then.kind`" + ` value names an action that fas does not recognize.
@@ -32,6 +34,7 @@ will both produce this code. Check the spelling against the action
 catalog and the version of fas you are running.`,
 }
 
+// E0103 — A top-level field in the rule file uses a name reserved by fas.
 var E0103 = CodeInfo{
 	Code: "E0103",
 	Help: `A top-level field in the rule file uses a name reserved by fas.
@@ -44,6 +47,7 @@ it is documentation.`,
 
 // E02xx — path resolution.
 
+// E0201 — A path segment referenced in the rule does not exist in the input.
 var E0201 = CodeInfo{
 	Code: "E0201",
 	Help: `A path segment referenced in the rule does not exist in the input.
@@ -54,6 +58,7 @@ cause the rule to silently not fire; the diagnostic shows which
 segment broke the chain.`,
 }
 
+// E0202 — A path segment indexes into a value that is not a list.
 var E0202 = CodeInfo{
 	Code: "E0202",
 	Help: `A path segment indexes into a value that is not a list.
@@ -63,6 +68,7 @@ input value is a scalar or an object. Either the rule should address
 the value by key, or the input shape is not what the rule expected.`,
 }
 
+// E0203 — A list index in the rule exceeds the bounds of the input list.
 var E0203 = CodeInfo{
 	Code: "E0203",
 	Help: `A list index in the rule exceeds the bounds of the input list.
@@ -75,6 +81,7 @@ number of entries.`,
 
 // E03xx — leaf constraint.
 
+// E0301 — A string leaf does not satisfy the regex declared in the rule.
 var E0301 = CodeInfo{
 	Code: "E0301",
 	Help: `A string leaf does not satisfy the regex declared in the rule.
@@ -87,6 +94,7 @@ a regex (e.g. ` + "`#DangerousCmds`" + `) additionally surface the expanded
 pattern via a ` + "`want:`" + ` label.`,
 }
 
+// E0302 — A numeric leaf falls outside the range declared in the rule.
 var E0302 = CodeInfo{
 	Code: "E0302",
 	Help: `A numeric leaf falls outside the range declared in the rule.
@@ -97,6 +105,7 @@ decide whether the rule's bounds are wrong or the input is out of
 spec for the policy.`,
 }
 
+// E0303 — A leaf value has a different type than the rule constraint requires.
 var E0303 = CodeInfo{
 	Code: "E0303",
 	Help: `A leaf value has a different type than the rule constraint requires.
@@ -106,6 +115,7 @@ vice versa. CUE subsumption is strict about types; coerce the input
 at the producer or rewrite the rule to accept the actual shape.`,
 }
 
+// E0304 — A leaf value is not a member of the allowed set declared in the rule.
 var E0304 = CodeInfo{
 	Code: "E0304",
 	Help: `A leaf value is not a member of the allowed set declared in the rule.
@@ -118,6 +128,7 @@ alternatives.`,
 
 // E04xx — disjunction.
 
+// E0401 — All arms of a disjunction failed to subsume the input.
 var E0401 = CodeInfo{
 	Code: "E0401",
 	Help: `All arms of a disjunction failed to subsume the input.
@@ -128,6 +139,7 @@ each arm's span with the specific reason it failed, so you can tell
 which arm was closest to matching.`,
 }
 
+// E0402 — A disjunction uses a CUE default mark under pattern-match semantics.
 var E0402 = CodeInfo{
 	Code: "E0402",
 	Help: `A disjunction uses a CUE default mark under pattern-match semantics.
@@ -140,6 +152,7 @@ own merits.`,
 
 // E05xx — scope / binding.
 
+// E0501 — An identifier in the rule does not resolve to any visible binding.
 var E0501 = CodeInfo{
 	Code: "E0501",
 	Help: `An identifier in the rule does not resolve to any visible binding.
@@ -150,6 +163,7 @@ reference to something not in scope surfaces here; check the name
 against the local declarations and the available stdlib imports.`,
 }
 
+// E0502 — A rule references an identifier declared inside a different rule.
 var E0502 = CodeInfo{
 	Code: "E0502",
 	Help: `A rule references an identifier declared inside a different rule.
@@ -160,6 +174,7 @@ genuinely common, extract it as a hidden sibling (leading
 underscore) at the file top level where both rules can see it.`,
 }
 
+// E0503 — A `when` block references the rule's own `then` or `meta` fields.
 var E0503 = CodeInfo{
 	Code: "E0503",
 	Help: `A ` + "`when`" + ` block references the rule's own ` + "`then`" + ` or ` + "`meta`" + ` fields.
@@ -170,6 +185,7 @@ pattern so it depends only on the input and, if a constant is
 needed, lift it to a hidden sibling (leading underscore).`,
 }
 
+// E0504 — Two rule files in a directory declare the same top-level rule name.
 var E0504 = CodeInfo{
 	Code: "E0504",
 	Help: `Two rule files in a directory declare the same top-level rule name.
@@ -183,6 +199,7 @@ helpers (` + "`_x`" + `) and definitions (` + "`#X`" + `) are exempt: those are 
 to be shared across files.`,
 }
 
+// E0505 — Two or more distinct explicit `package` names appear in one directory.
 var E0505 = CodeInfo{
 	Code: "E0505",
 	Help: `Two or more distinct explicit ` + "`package`" + ` names appear in one directory.
@@ -194,6 +211,7 @@ different packages the merge is ambiguous; rename them to one shared package,
 or split the divergent files into their own directory.`,
 }
 
+// E0506 — A `let` clause inside `when` binds the pattern's type, not the input's value.
 var E0506 = CodeInfo{
 	Code: "E0506",
 	Help: `A ` + "`let`" + ` clause inside ` + "`when`" + ` binds the pattern's type, not the input's value.
@@ -205,6 +223,7 @@ every input whose command is a string, not just git commands. Remove
 the ` + "`let`" + ` and place the constraint directly on the field.`,
 }
 
+// E0507 — A comprehension (`if` or `for`) inside `when` evaluates against the pattern, not the input.
 var E0507 = CodeInfo{
 	Code: "E0507",
 	Help: `A comprehension (` + "`if`" + ` or ` + "`for`" + `) inside ` + "`when`" + ` evaluates against the pattern, not the input.
@@ -217,6 +236,7 @@ the comprehension and express the constraint directly as a field
 pattern (e.g. ` + "`flags: list.MatchN(>0, =~\"--force\")`" + `).`,
 }
 
+// E0508 — `len` inside `when` computes over the pattern's materialised value, not the input's.
 var E0508 = CodeInfo{
 	Code: "E0508",
 	Help: "`len` inside `" + `when` + "` computes over the pattern's materialised value, not the input's." + `
@@ -230,6 +250,7 @@ instead: ` + "`flags: list.MatchN(>=2, string)`" + `.`,
 
 // E06xx — lattice binding.
 
+// E0601 — Fields annotated with the same @bind variable resolved to different values.
 var E0601 = CodeInfo{
 	Code: "E0601",
 	Help: `Fields annotated with the same @bind variable resolved to different values.

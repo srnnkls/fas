@@ -3,6 +3,7 @@ package diag_test
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -209,8 +210,10 @@ func TestRenderJSON_SchemaFields(t *testing.T) {
 // Tiny helper — trading a full strconv import for inline clarity.
 func strconvUnquote(r json.RawMessage) (string, error) {
 	var s string
-	err := json.Unmarshal(r, &s)
-	return s, err
+	if err := json.Unmarshal(r, &s); err != nil {
+		return "", fmt.Errorf("unquote %s: %w", r, err)
+	}
+	return s, nil
 }
 
 // ---------------------------------------------------------------------------
@@ -294,8 +297,10 @@ func TestRenderJSON_SevenReasonVariantsDistinctTags(t *testing.T) {
 				diag.KindMismatch{Want: cue.IntKind, Got: cue.StringKind, Actual: `"x"`},
 				diag.BoundViolation{Op: ">=", Bound: "5", Actual: "3", Distance: "off by 2"},
 				diag.RegexMismatch{Pattern: "^rm ", Input: "ls", DivergeAt: 0},
-				diag.ConjunctFailed{Expr: ">=5", Span: diag.Span{File: "r.cue", Line: 1, Col: 1, Length: 3},
-					Sub: diag.KindMismatch{Want: cue.IntKind, Got: cue.StringKind, Actual: `"x"`}},
+				diag.ConjunctFailed{
+					Expr: ">=5", Span: diag.Span{File: "r.cue", Line: 1, Col: 1, Length: 3},
+					Sub: diag.KindMismatch{Want: cue.IntKind, Got: cue.StringKind, Actual: `"x"`},
+				},
 				diag.DisjunctionFailed{Arms: []diag.ArmResult{}},
 				diag.KeyMissing{Key: "k", AvailableKeys: []string{}, Suggestion: ""},
 				diag.Provenance{Span: diag.Span{File: "f.cue", Line: 1, Col: 1, Length: 1}, Snippet: "x"},

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -1127,8 +1128,8 @@ func TestRun_Explain_MissedDefault(t *testing.T) {
 	// two runs use different tempdirs so a raw bytes.Equal over stderr would
 	// trivially disagree on the path prefix; we substitute a stable token for
 	// each run's projectDir.
-	bareNorm := bytes.ReplaceAll(bare.stderr, []byte(bareProjectDir), []byte("<PROJECT>"))
-	explicitNorm := bytes.ReplaceAll(explicit.stderr, []byte(explicitProjectDir), []byte("<PROJECT>"))
+	bareNorm := bytes.ReplaceAll(bare.stderr, []byte(filepath.ToSlash(bareProjectDir)), []byte("<PROJECT>"))
+	explicitNorm := bytes.ReplaceAll(explicit.stderr, []byte(filepath.ToSlash(explicitProjectDir)), []byte("<PROJECT>"))
 	if !bytes.Equal(bareNorm, explicitNorm) {
 		t.Errorf("bare --explain must be equivalent to --explain=missed;\n bare stderr=%s\n explicit stderr=%s",
 			bareNorm, explicitNorm)
@@ -1376,8 +1377,7 @@ func TestRun_Explain_DiagnosticCarriesPositionAnchor(t *testing.T) {
 	// Pin the line anchor into the file's actual line range. Read the rule
 	// file from projectDir and count its newlines; the diagnostic's line
 	// must fall within 1..fileLineCount.
-	rulePath := filepath.Join(projectDir, "flags-miss.cue")
-	ruleBytes, err := os.ReadFile(rulePath)
+	ruleBytes, err := fs.ReadFile(os.DirFS(projectDir), "flags-miss.cue")
 	if err != nil {
 		t.Fatalf("read back rule file: %v", err)
 	}
@@ -1926,13 +1926,13 @@ func TestRun_FasExplain_NonTruthyVariants(t *testing.T) {
 	}
 }
 
-// normalizeTempPaths replaces occurrences of the project and global tempdirs
-// in a byte slice with stable placeholders so byte-level comparisons across
+// normalizeTempPaths replaces occurrences of the project and global tempdirs,
+// in the slash form diagnostics render, in a byte slice with stable placeholders so byte-level comparisons across
 // runs (each with its own t.TempDir()) are not trivially broken by distinct
 // path prefixes.
 func normalizeTempPaths(b []byte, projectDir, globalDir string) []byte {
-	out := bytes.ReplaceAll(b, []byte(projectDir), []byte("<PROJECT>"))
-	out = bytes.ReplaceAll(out, []byte(globalDir), []byte("<GLOBAL>"))
+	out := bytes.ReplaceAll(b, []byte(filepath.ToSlash(projectDir)), []byte("<PROJECT>"))
+	out = bytes.ReplaceAll(out, []byte(filepath.ToSlash(globalDir)), []byte("<GLOBAL>"))
 	return out
 }
 
@@ -2736,10 +2736,10 @@ func TestRun_ExplainCode_DoesNotLoadRules(t *testing.T) {
 	dir := t.TempDir()
 	projectFile := filepath.Join(dir, "project-not-a-dir")
 	globalFile := filepath.Join(dir, "global-not-a-dir")
-	if err := os.WriteFile(projectFile, []byte("not a directory"), 0o644); err != nil {
+	if err := os.WriteFile(projectFile, []byte("not a directory"), 0o600); err != nil {
 		t.Fatalf("write project sentinel: %v", err)
 	}
-	if err := os.WriteFile(globalFile, []byte("not a directory"), 0o644); err != nil {
+	if err := os.WriteFile(globalFile, []byte("not a directory"), 0o600); err != nil {
 		t.Fatalf("write global sentinel: %v", err)
 	}
 
@@ -2790,7 +2790,7 @@ func TestRun_ExplainCode_EmptyValue(t *testing.T) {
 func TestRun_ExplainCode_PrecedenceOverRuleID(t *testing.T) {
 	dir := t.TempDir()
 	bogus := filepath.Join(dir, "not-a-dir")
-	if err := os.WriteFile(bogus, []byte("x"), 0o644); err != nil {
+	if err := os.WriteFile(bogus, []byte("x"), 0o600); err != nil {
 		t.Fatalf("write sentinel: %v", err)
 	}
 
@@ -2831,7 +2831,8 @@ func TestRun_Vet_ValidRules_ExitZero(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--config", projectDir,
 			"--global-config", globalDir,
 		})
@@ -2857,7 +2858,8 @@ func TestRun_Vet_EmptyDirs_ExitZero(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--config", projectDir,
 			"--global-config", globalDir,
 		})
@@ -2878,7 +2880,8 @@ func TestRun_Vet_MalformedRule_ExitOne(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--config", projectDir,
 			"--global-config", globalDir,
 		})
@@ -2896,7 +2899,8 @@ func TestRun_Vet_ModifyRuleClaudeAdapter_ExitOne(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--harness", "claude",
 			"--config", projectDir,
 			"--global-config", globalDir,
@@ -2916,7 +2920,8 @@ func TestRun_Vet_UnknownHarness_ExitTwo(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--harness", "unknown",
 			"--config", projectDir,
 			"--global-config", globalDir,
@@ -2935,7 +2940,8 @@ func TestRun_Vet_FormatJSON_ExitZero(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--format", "json",
 			"--config", projectDir,
 			"--global-config", globalDir,
@@ -2967,7 +2973,8 @@ func TestRun_Vet_NoStdinNeeded(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--config", projectDir,
 			"--global-config", globalDir,
 		})
@@ -2998,7 +3005,8 @@ dup_rule: {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--config", projectDir,
 			"--global-config", globalDir,
 		})
@@ -3060,7 +3068,7 @@ func TestRun_FasLog_WritesLogFile(t *testing.T) {
 		t.Fatalf("expected 1 log file, got %d", len(logFiles))
 	}
 
-	data, err := os.ReadFile(filepath.Join(logDir, logFiles[0].Name()))
+	data, err := fs.ReadFile(os.DirFS(logDir), logFiles[0].Name())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3113,7 +3121,7 @@ func TestRun_FasLog_RecordsMatchesOnDeny(t *testing.T) {
 	entries, _ := os.ReadDir(logDir)
 	for _, e := range entries {
 		if strings.HasSuffix(e.Name(), ".json") {
-			data, _ := os.ReadFile(filepath.Join(logDir, e.Name()))
+			data, _ := fs.ReadFile(os.DirFS(logDir), e.Name())
 			var entry map[string]any
 			_ = json.Unmarshal(data, &entry)
 			matches, ok := entry["matches"].([]any)
@@ -3149,8 +3157,8 @@ func TestRun_FasLog_NonFatalOnBadDir(t *testing.T) {
 }
 
 func TestCollectDiagErrors_JoinNoDuplicate(t *testing.T) {
-	g := &diag.DiagError{D: diag.Diagnostic{Code: "E001"}}
-	p := &diag.DiagError{D: diag.Diagnostic{Code: "E002"}}
+	g := &diag.Error{D: diag.Diagnostic{Code: "E001"}}
+	p := &diag.Error{D: diag.Diagnostic{Code: "E002"}}
 
 	var diags []diag.Diagnostic
 	collectDiagErrors(errors.Join(g, p), &diags)
@@ -3169,7 +3177,8 @@ func TestRun_Vet_PositionalArg_ExitTwo(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet", "./rules",
+		[]string{
+			"vet", "./rules",
 			"--config", projectDir,
 			"--global-config", globalDir,
 		})
@@ -3190,7 +3199,8 @@ func TestRun_Vet_FormatSARIF_EmitsSARIF(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := run(nil, &stdout, &stderr,
-		[]string{"vet",
+		[]string{
+			"vet",
 			"--format", "sarif",
 			"--config", projectDir,
 			"--global-config", globalDir,

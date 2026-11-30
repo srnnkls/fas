@@ -1,0 +1,17 @@
+version = 1
+
+[[sources]]
+name = "loqui-common"
+git = "https://github.com/srnnkls/loqui.git"
+resolved = "df0f98871ccbffd9fa488c9630275aba050765ac"
+commit = "df0f98871ccbffd9fa488c9630275aba050765ac"
+digest = "blake3:2fb06f068e55a8dcada8bf128216f382d46581107065e82503f6c6a11e838ad8"
+config_digest = "blake3:da381a6ace31d38983d6e867d9bd225365a9691a29d499bf5b1c64e52ee5163e"
+
+[[sources]]
+name = "loqui-go"
+git = "https://github.com/srnnkls/loqui.git"
+resolved = "df0f98871ccbffd9fa488c9630275aba050765ac"
+commit = "df0f98871ccbffd9fa488c9630275aba050765ac"
+digest = "blake3:9c05ec74c648dc45c3778aa206d68f98952cf796de4a5ca9238d9ffd31533c69"
+config_digest = "blake3:1cb4a71b739433e516c75dcd86f78eb1263a6c54a1e1c40950146b24c45eaf24"

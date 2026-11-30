@@ -318,7 +318,7 @@ func TestRankArms_ReturnsArmResultSlice(t *testing.T) {
 	}
 	input := compileRankVal(t, `"Z"`)
 
-	var got = rankArms(arms, ruleVal, input)
+	got := rankArms(arms, ruleVal, input)
 	if len(got) != 2 {
 		t.Fatalf("rankArms returned %d arms, want 2", len(got))
 	}

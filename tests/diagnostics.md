@@ -205,7 +205,7 @@ error[E0301]: leaf constraint failed
 19 |         tool_input: command: path.#systemInCommand
    |                              ^^^^^^^^^^^^^^^^^^^^^ got: "ls /home"
    |                              want: =~"(^|[^A-Za-z0-9_])/(etc|sys|proc|boot|dev)(/|$|[^A-Za-z0-9_])"
-   = note: constraint introduced at /__fas_rules__/cue.mod/pkg/github.com/srnnkls/fas/cue/path/path.cue:42:1
+   = note: constraint introduced at */__fas_rules__/cue.mod/pkg/github.com/srnnkls/fas/cue/path/path.cue:42:1 (glob)
 [1]
 ```
 

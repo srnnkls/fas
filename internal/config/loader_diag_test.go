@@ -2,6 +2,7 @@ package config_test
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -11,29 +12,29 @@ import (
 	"github.com/srnnkls/fas/internal/diag"
 )
 
-// unwrapToDiagError recovers a *diag.DiagError value from err, no matter how
+// unwrapToDiagError recovers a *diag.Error value from err, no matter how
 // deep the wrapping. Used instead of raw errors.As at call sites so the tests
 // stay focused on semantics rather than adapter plumbing.
-func unwrapToDiagError(t *testing.T, err error) *diag.DiagError {
+func unwrapToDiagError(t *testing.T, err error) *diag.Error {
 	t.Helper()
-	var de *diag.DiagError
+	var de *diag.Error
 	if !errors.As(err, &de) {
-		t.Fatalf("errors.As failed: expected *diag.DiagError in chain, got %T: %v", err, err)
+		t.Fatalf("errors.As failed: expected *diag.Error in chain, got %T: %v", err, err)
 	}
 	return de
 }
 
 // collectDiagErrors walks err (which may be the product of errors.Join) and
-// returns every *diag.DiagError it can recover. The traversal follows the
+// returns every *diag.Error it can recover. The traversal follows the
 // Unwrap() error / Unwrap() []error contract used by stdlib's joinError.
-func collectDiagErrors(err error) []*diag.DiagError {
-	var out []*diag.DiagError
+func collectDiagErrors(err error) []*diag.Error {
+	var out []*diag.Error
 	var walk func(e error)
 	walk = func(e error) {
 		if e == nil {
 			return
 		}
-		if de, ok := errors.AsType[*diag.DiagError](e); ok {
+		if de, ok := errors.AsType[*diag.Error](e); ok {
 			out = append(out, de)
 		}
 		// errors.Join returns a joinError that implements Unwrap() []error.
@@ -101,7 +102,7 @@ bad_then: {
 	// source text rather than the absolute line number to stay resilient to
 	// fixture edits: look up which line the pos claims, read that line from
 	// disk, and check it contains `then: 42`.
-	data, readErr := os.ReadFile(path)
+	data, readErr := fs.ReadFile(os.DirFS(dir), filepath.Base(path))
 	if readErr != nil {
 		t.Fatalf("read fixture: %v", readErr)
 	}
@@ -154,7 +155,7 @@ bad_kind: {
 // TestLoadRules_MultipleIndependentFailures_ReturnsErrorsJoin pins the
 // errors.Join contract: when a single file has two independently-failing rules
 // the loader must return both via errors.Join rather than stopping at the
-// first. errors.As must recover at least one DiagError; the joined error's
+// first. errors.As must recover at least one diag.Error; the joined error's
 // Unwrap()[]error lane must expose both, each carrying its own code.
 //
 // Both rules below have a non-struct `then`, so each independently fails the
@@ -181,8 +182,8 @@ second_broken: {
 	}
 
 	// errors.As must recover at least one structured diagnostic.
-	if _, ok := errors.AsType[*diag.DiagError](err); !ok {
-		t.Fatalf("errors.As failed: expected at least one *diag.DiagError, got %T: %v", err, err)
+	if _, ok := errors.AsType[*diag.Error](err); !ok {
+		t.Fatalf("errors.As failed: expected at least one *diag.Error, got %T: %v", err, err)
 	}
 
 	// Both failures should surface. Prefer the joined-errors lane so we can
@@ -190,7 +191,7 @@ second_broken: {
 	// if that lane is not exposed.
 	diags := collectDiagErrors(err)
 	if len(diags) < 2 {
-		t.Fatalf("expected at least 2 DiagErrors via errors.Join, got %d (err=%v)", len(diags), err)
+		t.Fatalf("expected at least 2 diag.Error values via errors.Join, got %d (err=%v)", len(diags), err)
 	}
 
 	codes := make([]string, 0, len(diags))
@@ -202,7 +203,7 @@ second_broken: {
 	// each failure, and both sit in the E01xx load range.
 	for _, c := range codes {
 		if !strings.HasPrefix(c, "E01") {
-			t.Errorf("DiagError code %q is not in the E01xx load range", c)
+			t.Errorf("diag.Error code %q is not in the E01xx load range", c)
 		}
 	}
 }
@@ -232,7 +233,7 @@ bad_then: {
 	// panic.
 	msg := err.Error()
 	if msg == "" {
-		t.Fatal("err.Error() returned empty string; DiagError must render via diag.Render")
+		t.Fatal("err.Error() returned empty string; diag.Error must render via diag.Render")
 	}
 
 	// The rendered output must carry the stable code marker so tools can

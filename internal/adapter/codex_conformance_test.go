@@ -33,7 +33,7 @@ var codexWireKeys = map[string]codexAllowedKeys{
 func codexWireError(event string, raw []byte) error {
 	var output map[string]any
 	if err := json.Unmarshal(raw, &output); err != nil {
-		return err
+		return fmt.Errorf("decode %s output: %w", event, err)
 	}
 	keys := codexWireKeys[event]
 	for key := range output {

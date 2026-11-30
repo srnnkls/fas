@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -81,18 +82,6 @@ func ruleIDs(matches []evaluator.Match) []string {
 	return out
 }
 
-func eqSlice(a, b []string) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i := range a {
-		if a[i] != b[i] {
-			return false
-		}
-	}
-	return true
-}
-
 // -----------------------------------------------------------------------------
 // Empty phases
 // -----------------------------------------------------------------------------
@@ -136,7 +125,7 @@ func TestEvaluatePhases_OnlyGlobal_Matches_Returned(t *testing.T) {
 	if err != nil {
 		t.Fatalf("EvaluatePhases: %v", err)
 	}
-	if want := []string{"g-match"}; !eqSlice(ruleIDs(got), want) {
+	if want := []string{"g-match"}; !slices.Equal(ruleIDs(got), want) {
 		t.Fatalf("rule IDs = %v, want %v", ruleIDs(got), want)
 	}
 }
@@ -265,7 +254,7 @@ func TestEvaluatePhases_Phase1InjectOnly_NoGate_Phase2Runs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("EvaluatePhases: %v", err)
 	}
-	if want := []string{"g-inject", ""}; !eqSlice(ruleIDs(got), want) {
+	if want := []string{"g-inject", ""}; !slices.Equal(ruleIDs(got), want) {
 		// Allow's decoded RuleID is empty — compare by kind below if label fails.
 		kinds := make([]config.ActionKind, 0, len(got))
 		for _, m := range got {
@@ -408,7 +397,7 @@ func TestEvaluatePhases_OrderPreserved_PhasesThenSource(t *testing.T) {
 		t.Fatalf("EvaluatePhases: %v", err)
 	}
 	want := []string{"g1", "g2", "p1", "p2"}
-	if !eqSlice(ruleIDs(got), want) {
+	if !slices.Equal(ruleIDs(got), want) {
 		t.Fatalf("order mismatch: got %v, want %v", ruleIDs(got), want)
 	}
 }
@@ -541,11 +530,11 @@ func TestEvaluatePhases_Deterministic(t *testing.T) {
 	}
 
 	firstIDs, secondIDs := ruleIDs(first), ruleIDs(second)
-	if !eqSlice(firstIDs, secondIDs) {
+	if !slices.Equal(firstIDs, secondIDs) {
 		t.Fatalf("non-deterministic output: first=%v second=%v", firstIDs, secondIDs)
 	}
 	want := []string{"g-a", "g-b", "p-a", "p-b"}
-	if !eqSlice(firstIDs, want) {
+	if !slices.Equal(firstIDs, want) {
 		t.Fatalf("order mismatch: got %v, want %v", firstIDs, want)
 	}
 }

@@ -196,6 +196,7 @@ func categorize(gate, modifyWinner *config.Action) envelope.Category {
 			return envelope.Blocking
 		case config.ActionAsk:
 			return envelope.Asking
+		case config.ActionAllow, config.ActionModify, config.ActionInject:
 		}
 	}
 	if gate == nil && modifyWinner != nil && modifyWinner.Mode == "confirm" {
@@ -215,6 +216,7 @@ func applyGate(out *envelope.OutputEnvelope, gate *config.Action) {
 		out.UserReason = gate.Reason
 	case config.ActionAsk:
 		out.UserReason = joinNonEmpty("\n", gate.Reason, gate.Question)
+	case config.ActionAllow, config.ActionModify, config.ActionInject:
 	}
 }
 

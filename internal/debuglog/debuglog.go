@@ -243,7 +243,7 @@ func shortID() string {
 func logFiles(dir string) ([]fs.DirEntry, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("list logs: %w", err)
 	}
 	var out []fs.DirEntry
 	for _, e := range entries {

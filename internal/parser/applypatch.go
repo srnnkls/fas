@@ -21,8 +21,10 @@ func ParseApplyPatch(command string) Parsed {
 		line := strings.TrimSuffix(raw, "\r")
 		action, path := "", ""
 		for _, header := range []struct{ prefix, action string }{
-			{"*** Add File: ", "add"}, {"*** Update File: ", "update"},
-			{"*** Delete File: ", "delete"}, {"*** Move to: ", "move"},
+			{"*** Add File: ", "add"},
+			{"*** Update File: ", "update"},
+			{"*** Delete File: ", "delete"},
+			{"*** Move to: ", "move"},
 		} {
 			if value, ok := strings.CutPrefix(line, header.prefix); ok {
 				action, path = header.action, value

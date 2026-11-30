@@ -15,7 +15,7 @@ import (
 func mkSubdirRuleFile(t *testing.T, root, rel, body string) {
 	t.Helper()
 	p := filepath.Join(root, rel)
-	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
 		t.Fatalf("mkdir for %s: %v", p, err)
 	}
 	if err := os.WriteFile(p, []byte(body), 0o600); err != nil {
@@ -122,7 +122,7 @@ func TestLoadRules_Subdir_SkipsEmptyDotUnderscoreAndNonCue_CRP007(t *testing.T) 
 	root := t.TempDir()
 	mkSubdirRuleFile(t, root, filepath.Join("security", "git.cue"), ruleBody("sec_rule", "sec_rule"))
 
-	if err := os.MkdirAll(filepath.Join(root, "empty"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(root, "empty"), 0o750); err != nil {
 		t.Fatalf("mkdir empty: %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(root, "notes.txt"), []byte("not cue\n"), 0o600); err != nil {
@@ -185,7 +185,7 @@ func TestLoadRules_SameRuleNameSameSubdir_EmitsE0504_CRP007(t *testing.T) {
 
 	de, ok := recoverDiag(t, err)
 	if !ok {
-		t.Fatalf("expected err to carry *diag.DiagError via errors.As; got: %v", err)
+		t.Fatalf("expected err to carry *diag.Error via errors.As; got: %v", err)
 	}
 	if de.D.Code != "E0504" {
 		t.Errorf("diagnostic Code = %q, want %q", de.D.Code, "E0504")
