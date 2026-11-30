@@ -3,6 +3,7 @@ package diag_test
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -209,8 +210,10 @@ func TestRenderJSON_SchemaFields(t *testing.T) {
 // Tiny helper — trading a full strconv import for inline clarity.
 func strconvUnquote(r json.RawMessage) (string, error) {
 	var s string
-	err := json.Unmarshal(r, &s)
-	return s, err
+	if err := json.Unmarshal(r, &s); err != nil {
+		return "", fmt.Errorf("unquote %s: %w", r, err)
+	}
+	return s, nil
 }
 
 // ---------------------------------------------------------------------------

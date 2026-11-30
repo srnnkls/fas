@@ -2,6 +2,7 @@ package debuglog
 
 import (
 	"encoding/json"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -86,7 +87,7 @@ func TestRecorder_WritesFile(t *testing.T) {
 		t.Fatalf("got %d files, want 1", len(files))
 	}
 
-	data, err := os.ReadFile(filepath.Join(dir, files[0].Name()))
+	data, err := fs.ReadFile(os.DirFS(dir), files[0].Name())
 	if err != nil {
 		t.Fatal(err)
 	}

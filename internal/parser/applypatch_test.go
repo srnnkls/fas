@@ -52,7 +52,10 @@ func TestApplyPatchPreprocess(t *testing.T) {
 		if diff := cmp.Diff(got, twice); diff != "" {
 			t.Fatal(diff)
 		}
-		ti := got["tool_input"].(map[string]any)
+		ti, ok := got["tool_input"].(map[string]any)
+		if !ok {
+			t.Fatalf("tool_input = %T, want an object", got["tool_input"])
+		}
 		if _, ok := input["tool_input"].(map[string]any)["parsed"]; ok {
 			t.Fatal("mutated original")
 		}
@@ -69,7 +72,12 @@ func TestApplyPatchPreprocess(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got["tool_input"].(map[string]any)["parsed"].(parser.Parsed).Attributes["parse_error"] == nil {
+		ti, _ := got["tool_input"].(map[string]any)
+		parsed, ok := ti["parsed"].(parser.Parsed)
+		if !ok {
+			t.Fatalf("tool_input.parsed = %T, want parser.Parsed", ti["parsed"])
+		}
+		if parsed.Attributes["parse_error"] == nil {
 			t.Fatal("missing parse error")
 		}
 	}

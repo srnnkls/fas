@@ -423,7 +423,7 @@ func TestLoadRules_WhenExposedAsCueValue(t *testing.T) {
 	}
 
 	hookEvent := when.LookupPath(cue.ParsePath("hook_event_name"))
-	if err := hookEvent.Err(); err != nil {
+	if err = hookEvent.Err(); err != nil {
 		t.Fatalf("lookup hook_event_name: %v", err)
 	}
 	got, err := hookEvent.String()

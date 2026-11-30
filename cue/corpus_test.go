@@ -1,6 +1,7 @@
 package cue_test
 
 import (
+	"io/fs"
 	"os"
 	"strings"
 	"testing"
@@ -28,7 +29,7 @@ var corpusFiles = map[string]string{
 func loadCorpus(t *testing.T, name string) []corpusRow {
 	t.Helper()
 
-	data, err := os.ReadFile("testdata/" + name)
+	data, err := fs.ReadFile(os.DirFS("testdata"), name)
 	if err != nil {
 		t.Fatalf("read corpus %s: %v", name, err)
 	}

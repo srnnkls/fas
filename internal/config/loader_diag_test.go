@@ -2,6 +2,7 @@ package config_test
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -101,7 +102,7 @@ bad_then: {
 	// source text rather than the absolute line number to stay resilient to
 	// fixture edits: look up which line the pos claims, read that line from
 	// disk, and check it contains `then: 42`.
-	data, readErr := os.ReadFile(path)
+	data, readErr := fs.ReadFile(os.DirFS(dir), filepath.Base(path))
 	if readErr != nil {
 		t.Fatalf("read fixture: %v", readErr)
 	}

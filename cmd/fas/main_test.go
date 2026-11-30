@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -1376,8 +1377,7 @@ func TestRun_Explain_DiagnosticCarriesPositionAnchor(t *testing.T) {
 	// Pin the line anchor into the file's actual line range. Read the rule
 	// file from projectDir and count its newlines; the diagnostic's line
 	// must fall within 1..fileLineCount.
-	rulePath := filepath.Join(projectDir, "flags-miss.cue")
-	ruleBytes, err := os.ReadFile(rulePath)
+	ruleBytes, err := fs.ReadFile(os.DirFS(projectDir), "flags-miss.cue")
 	if err != nil {
 		t.Fatalf("read back rule file: %v", err)
 	}
@@ -2736,10 +2736,10 @@ func TestRun_ExplainCode_DoesNotLoadRules(t *testing.T) {
 	dir := t.TempDir()
 	projectFile := filepath.Join(dir, "project-not-a-dir")
 	globalFile := filepath.Join(dir, "global-not-a-dir")
-	if err := os.WriteFile(projectFile, []byte("not a directory"), 0o644); err != nil {
+	if err := os.WriteFile(projectFile, []byte("not a directory"), 0o600); err != nil {
 		t.Fatalf("write project sentinel: %v", err)
 	}
-	if err := os.WriteFile(globalFile, []byte("not a directory"), 0o644); err != nil {
+	if err := os.WriteFile(globalFile, []byte("not a directory"), 0o600); err != nil {
 		t.Fatalf("write global sentinel: %v", err)
 	}
 
@@ -2790,7 +2790,7 @@ func TestRun_ExplainCode_EmptyValue(t *testing.T) {
 func TestRun_ExplainCode_PrecedenceOverRuleID(t *testing.T) {
 	dir := t.TempDir()
 	bogus := filepath.Join(dir, "not-a-dir")
-	if err := os.WriteFile(bogus, []byte("x"), 0o644); err != nil {
+	if err := os.WriteFile(bogus, []byte("x"), 0o600); err != nil {
 		t.Fatalf("write sentinel: %v", err)
 	}
 
@@ -3068,7 +3068,7 @@ func TestRun_FasLog_WritesLogFile(t *testing.T) {
 		t.Fatalf("expected 1 log file, got %d", len(logFiles))
 	}
 
-	data, err := os.ReadFile(filepath.Join(logDir, logFiles[0].Name()))
+	data, err := fs.ReadFile(os.DirFS(logDir), logFiles[0].Name())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3121,7 +3121,7 @@ func TestRun_FasLog_RecordsMatchesOnDeny(t *testing.T) {
 	entries, _ := os.ReadDir(logDir)
 	for _, e := range entries {
 		if strings.HasSuffix(e.Name(), ".json") {
-			data, _ := os.ReadFile(filepath.Join(logDir, e.Name()))
+			data, _ := fs.ReadFile(os.DirFS(logDir), e.Name())
 			var entry map[string]any
 			_ = json.Unmarshal(data, &entry)
 			matches, ok := entry["matches"].([]any)

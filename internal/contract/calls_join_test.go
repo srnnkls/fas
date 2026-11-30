@@ -35,15 +35,15 @@ func matches(pattern, input cue.Value) bool {
 }
 
 const (
-	readVerbsFlat = `commands: list.MatchN(>0, "cat" | "less" | "head")`
-	secretFlat    = `targets: list.MatchN(>0, =~"(^|/)\\.env$")`
+	readVerbsFlat     = `commands: list.MatchN(>0, "cat" | "less" | "head")`
+	dotenvTargetsFlat = `targets: list.MatchN(>0, =~"(^|/)\\.env$")`
 )
 
 func TestCallsJoin_DistinguishesReadFromCoincidence(t *testing.T) {
 	ctx := cuecontext.New()
 
 	flat := ctx.CompileString(`import "list"
-{tool_input: parsed: {` + readVerbsFlat + `, ` + secretFlat + `, ...}, ...}`)
+{tool_input: parsed: {` + readVerbsFlat + `, ` + dotenvTargetsFlat + `, ...}, ...}`)
 	if err := flat.Err(); err != nil {
 		t.Fatalf("compile flat pattern: %v", err)
 	}

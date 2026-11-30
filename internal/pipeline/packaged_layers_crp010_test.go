@@ -3,6 +3,7 @@ package pipeline_test
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"cuelang.org/go/cue/cuecontext"
@@ -16,7 +17,7 @@ import (
 func writePackagedRule(t *testing.T, root, rel, field, body string) {
 	t.Helper()
 	p := filepath.Join(root, rel)
-	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
 		t.Fatalf("mkdir for %s: %v", p, err)
 	}
 	src := "package rules\n\n" + field + ": " + body + "\n"
@@ -88,7 +89,7 @@ func TestPackagedLayers_NonBlockingGlobalRunsProject(t *testing.T) {
 	if err != nil {
 		t.Fatalf("EvaluatePhases: %v", err)
 	}
-	if want := []string{"g-ask", "p-inject"}; !eqSlice(ruleIDs(got), want) {
+	if want := []string{"g-ask", "p-inject"}; !slices.Equal(ruleIDs(got), want) {
 		t.Fatalf("rule IDs = %v, want %v", ruleIDs(got), want)
 	}
 }
@@ -126,7 +127,7 @@ func TestPackagedLayers_SameRuleNameAcrossLayers_NoCrossContamination(t *testing
 	if err != nil {
 		t.Fatalf("EvaluatePhases: %v", err)
 	}
-	if want := []string{"global-shared", "project-shared"}; !eqSlice(ruleIDs(got), want) {
+	if want := []string{"global-shared", "project-shared"}; !slices.Equal(ruleIDs(got), want) {
 		t.Fatalf("rule IDs = %v, want %v", ruleIDs(got), want)
 	}
 }

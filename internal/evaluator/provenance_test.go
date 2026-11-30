@@ -72,7 +72,7 @@ myrule: {
 	input := ctx.CompileString(`{
 	tool_input: command: "ls /tmp"
 }`)
-	if err := input.Err(); err != nil {
+	if err = input.Err(); err != nil {
 		t.Fatalf("compile input: %v", err)
 	}
 

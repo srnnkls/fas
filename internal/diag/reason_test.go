@@ -162,16 +162,8 @@ func checkType(
 	t.Helper()
 
 	// Unwrap pointer / slice / array / map layers.
-	for {
-		switch ft.Kind() {
-		case reflect.Pointer, reflect.Slice, reflect.Array:
-			ft = ft.Elem()
-			continue
-		case reflect.Map:
-			ft = ft.Elem()
-			continue
-		}
-		break
+	for k := ft.Kind(); k == reflect.Pointer || k == reflect.Slice || k == reflect.Array || k == reflect.Map; k = ft.Kind() {
+		ft = ft.Elem()
 	}
 
 	// Reason interface inside a container (e.g. []Reason on Label) is fine.

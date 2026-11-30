@@ -10,6 +10,16 @@ import (
 	"github.com/srnnkls/fas/internal/diag"
 )
 
+// as asserts that v holds a T and fails the test when it does not.
+func as[T any](t *testing.T, v any) T {
+	t.Helper()
+	got, ok := v.(T)
+	if !ok {
+		t.Fatalf("got %T %v, want %T", v, v, *new(T))
+	}
+	return got
+}
+
 // decodeSARIF parses the hand-rolled SARIF bytes into a generic map so tests
 // can assert on structure without coupling to private struct types.
 func decodeSARIF(t *testing.T, raw []byte) map[string]any {
@@ -66,7 +76,7 @@ func TestRenderSARIF_TopLevelShape(t *testing.T) {
 	if !ok || len(runs) != 1 {
 		t.Fatalf("runs should be a single-element array; got %v", doc["runs"])
 	}
-	run := runs[0].(map[string]any)
+	run := as[map[string]any](t, runs[0])
 	tool, ok := run["tool"].(map[string]any)
 	if !ok {
 		t.Fatalf("runs[0].tool missing or not an object: %v", run["tool"])
@@ -95,16 +105,15 @@ func TestRenderSARIF_OneResultPerDiagnostic(t *testing.T) {
 	}
 
 	doc := decodeSARIF(t, diag.RenderSARIF(diags))
-	runs := doc["runs"].([]any)
-	results := runs[0].(map[string]any)["results"].([]any)
+	runs := as[[]any](t, doc["runs"])
+	results := as[[]any](t, as[map[string]any](t, runs[0])["results"])
 	if len(results) != len(diags) {
 		t.Fatalf("results length = %d, want %d", len(results), len(diags))
 	}
 
 	codes := make([]string, len(results))
 	for i, r := range results {
-		rm := r.(map[string]any)
-		codes[i] = rm["ruleId"].(string)
+		codes[i] = as[string](t, as[map[string]any](t, r)["ruleId"])
 	}
 	want := []string{"E0301", "E0302", "E0303"}
 	for i, w := range want {
@@ -235,7 +244,7 @@ func TestRenderSARIF_RelatedLocations_Notes(t *testing.T) {
 	if !ok || len(rel) == 0 {
 		t.Fatalf("relatedLocations missing or empty: %v", r["relatedLocations"])
 	}
-	m := rel[0].(map[string]any)
+	m := as[map[string]any](t, rel[0])
 	msg, _ := m["message"].(map[string]any)
 	if got, _ := msg["text"].(string); got != "see also" {
 		t.Errorf("relatedLocations[0].message.text = %q, want %q", got, "see also")
@@ -270,7 +279,7 @@ func TestRenderSARIF_Provenance_Role(t *testing.T) {
 	// find the Provenance entry
 	var prov map[string]any
 	for _, e := range rel {
-		em := e.(map[string]any)
+		em := as[map[string]any](t, e)
 		props, _ := em["properties"].(map[string]any)
 		if props != nil && props["role"] == "definition" {
 			prov = em
@@ -334,13 +343,14 @@ func TestRenderSARIF_Deterministic(t *testing.T) {
 func TestRenderSARIF_EmptyDiags(t *testing.T) {
 	raw := diag.RenderSARIF(nil)
 	doc := decodeSARIF(t, raw)
-	runs := doc["runs"].([]any)
+	runs := as[[]any](t, doc["runs"])
 	if len(runs) != 1 {
 		t.Fatalf("runs should have exactly 1 entry even for empty diags; got %d", len(runs))
 	}
-	results, ok := runs[0].(map[string]any)["results"].([]any)
+	run := as[map[string]any](t, runs[0])
+	results, ok := run["results"].([]any)
 	if !ok {
-		t.Fatalf("results must be an array (possibly empty); got %T %v", runs[0].(map[string]any)["results"], runs[0].(map[string]any)["results"])
+		t.Fatalf("results must be an array (possibly empty); got %T %v", run["results"], run["results"])
 	}
 	if len(results) != 0 {
 		t.Errorf("results should be empty; got %d entries", len(results))

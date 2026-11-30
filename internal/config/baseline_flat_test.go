@@ -117,7 +117,7 @@ func TestBaseline_FlatDir_FiredTraceOrder(t *testing.T) {
 
 	ctx := cuecontext.New()
 	input := ctx.CompileString(`{hook_event_name: "PreToolUse", tool_name: "Bash"}`)
-	if err := input.Err(); err != nil {
+	if err = input.Err(); err != nil {
 		t.Fatalf("compile input: %v", err)
 	}
 
