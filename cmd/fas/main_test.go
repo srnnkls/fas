@@ -1128,8 +1128,8 @@ func TestRun_Explain_MissedDefault(t *testing.T) {
 	// two runs use different tempdirs so a raw bytes.Equal over stderr would
 	// trivially disagree on the path prefix; we substitute a stable token for
 	// each run's projectDir.
-	bareNorm := bytes.ReplaceAll(bare.stderr, []byte(bareProjectDir), []byte("<PROJECT>"))
-	explicitNorm := bytes.ReplaceAll(explicit.stderr, []byte(explicitProjectDir), []byte("<PROJECT>"))
+	bareNorm := bytes.ReplaceAll(bare.stderr, []byte(filepath.ToSlash(bareProjectDir)), []byte("<PROJECT>"))
+	explicitNorm := bytes.ReplaceAll(explicit.stderr, []byte(filepath.ToSlash(explicitProjectDir)), []byte("<PROJECT>"))
 	if !bytes.Equal(bareNorm, explicitNorm) {
 		t.Errorf("bare --explain must be equivalent to --explain=missed;\n bare stderr=%s\n explicit stderr=%s",
 			bareNorm, explicitNorm)
@@ -1926,13 +1926,13 @@ func TestRun_FasExplain_NonTruthyVariants(t *testing.T) {
 	}
 }
 
-// normalizeTempPaths replaces occurrences of the project and global tempdirs
-// in a byte slice with stable placeholders so byte-level comparisons across
+// normalizeTempPaths replaces occurrences of the project and global tempdirs,
+// in the slash form diagnostics render, in a byte slice with stable placeholders so byte-level comparisons across
 // runs (each with its own t.TempDir()) are not trivially broken by distinct
 // path prefixes.
 func normalizeTempPaths(b []byte, projectDir, globalDir string) []byte {
-	out := bytes.ReplaceAll(b, []byte(projectDir), []byte("<PROJECT>"))
-	out = bytes.ReplaceAll(out, []byte(globalDir), []byte("<GLOBAL>"))
+	out := bytes.ReplaceAll(b, []byte(filepath.ToSlash(projectDir)), []byte("<PROJECT>"))
+	out = bytes.ReplaceAll(out, []byte(filepath.ToSlash(globalDir)), []byte("<GLOBAL>"))
 	return out
 }
 
