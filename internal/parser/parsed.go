@@ -1,3 +1,5 @@
+// Package parser turns raw tool inputs, such as Bash commands and apply_patch
+// bodies, into the Parsed shape rules match against.
 package parser
 
 // Parsed is the canonical shape parsers write to tool_input.parsed.

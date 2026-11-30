@@ -1,3 +1,5 @@
+// Package envelope defines the harness-neutral hook input and the decision
+// the policy engine returns for adapters to render.
 package envelope
 
 import "encoding/json"
@@ -6,6 +8,7 @@ import "encoding/json"
 // engine. Exactly one Category is emitted per hook event.
 type Category int
 
+// The decision lanes, from most to least restrictive.
 const (
 	Blocking Category = iota // deny
 	Asking                   // ask (+confirm-mode modify)
