@@ -507,7 +507,7 @@ func packageDecl(file *ast.File) *ast.Package {
 	return nil
 }
 
-// packageClauseError builds the E0505 *diag.DiagError naming the files that
+// packageClauseError builds the E0505 *diag.Error naming the files that
 // declare divergent explicit `package` clauses.
 func packageClauseError(offending []string) error {
 	d := diag.Diagnostic{
@@ -517,7 +517,7 @@ func packageClauseError(offending []string) error {
 			strings.Join(offending, ", "),
 		Help: diag.E0505.Help,
 	}
-	return diag.NewDiagError(d, nil, nil)
+	return diag.NewError(d, nil, nil)
 }
 
 // checkDuplicateRuleNames rejects the same plain top-level rule label appearing
@@ -537,7 +537,7 @@ func checkDuplicateRuleNames(rootDir string, origins []fileOrigin) error {
 	return nil
 }
 
-// duplicateRuleNameError builds the E0504 *diag.DiagError naming both files that
+// duplicateRuleNameError builds the E0504 *diag.Error naming both files that
 // declare name. prev and cur are module-relative paths, so two same-basename
 // files in different subdirs stay unambiguous (`security/dup.cue`).
 func duplicateRuleNameError(name, prev, cur string) error {
@@ -548,7 +548,7 @@ func duplicateRuleNameError(name, prev, cur string) error {
 			name, prev, cur),
 		Help: diag.E0504.Help,
 	}
-	return diag.NewDiagError(d, nil, nil)
+	return diag.NewError(d, nil, nil)
 }
 
 // buildSharedOverlay hosts EVERY discovered package at its module-relative path
@@ -741,7 +741,7 @@ func whenFieldErr(v cue.Value, depth int) error {
 }
 
 // wrapRuleLoadError converts a CUE diagnostic at file scope into a structured
-// *diag.DiagError. The rule file path is prepended to the Diagnostic's Title
+// *diag.Error. The rule file path is prepended to the Diagnostic's Title
 // so rendered output carries the path even when FromCueError could not resolve
 // a primary source position (e.g. errors promoted without location metadata).
 //
@@ -751,11 +751,11 @@ func whenFieldErr(v cue.Value, depth int) error {
 func wrapRuleLoadError(rulePath string, err error) error {
 	d := diag.FromCueError(err)
 	d.Title = fmt.Sprintf("%s: %s", rulePath, d.Title)
-	return diag.NewDiagError(d, nil, err)
+	return diag.NewError(d, nil, err)
 }
 
 // wrapFieldLoadError converts a CUE diagnostic for a specific top-level field
-// into a structured *diag.DiagError. The file path and the offending field
+// into a structured *diag.Error. The file path and the offending field
 // name both appear in the rendered Title so existing substring assertions
 // ("halt" / "#Action" / "helpers" / "nonexistentDef") continue to match.
 func wrapFieldLoadError(rulePath, field string, err error, notes ...*diag.Label) error {
@@ -766,7 +766,7 @@ func wrapFieldLoadError(rulePath, field string, err error, notes ...*diag.Label)
 			d.Notes = append(d.Notes, *n)
 		}
 	}
-	return diag.NewDiagError(d, nil, err)
+	return diag.NewError(d, nil, err)
 }
 
 // buildStdlibOverlay materializes the embedded fas stdlib inside the

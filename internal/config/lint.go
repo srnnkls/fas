@@ -25,7 +25,7 @@ import (
 //     builtin, a package-wide hidden helper/definition, or a package-wide rule.
 //     Emits E0501.
 //
-// Each violation is reported as a *diag.DiagError so downstream callers can
+// Each violation is reported as a *diag.Error so downstream callers can
 // recover the structured Diagnostic via errors.As while the rendered error
 // string keeps the taxonomy terms existing regression tests grep for. Each
 // diagnostic anchors at a node from its originating file's AST, so per-file
@@ -130,7 +130,7 @@ func findWhenExpr(value ast.Expr) ast.Expr {
 }
 
 // lintWhen walks whenExpr and classifies every identifier reference it finds.
-// Returns the first violation as a *diag.DiagError or nil if the subtree is
+// Returns the first violation as a *diag.Error or nil if the subtree is
 // clean.
 //
 // The walk is hand-rolled rather than ast.Walk-based because field LABELS are
@@ -335,7 +335,7 @@ var permittedUniverseBuiltins = map[string]struct{}{
 	"matchIf": {},
 }
 
-// checkIdent classifies a bare identifier reference. Returns a *diag.DiagError
+// checkIdent classifies a bare identifier reference. Returns a *diag.Error
 // for an unbound ident that is none of: a local binding, a stdlib import, a
 // predeclared builtin, a curated universe builtin, a package-wide hidden
 // helper/definition, or a package-wide rule.
@@ -369,7 +369,7 @@ func checkIdent(ruleName string, ruleNames, helperDefNames map[string]struct{}, 
 	return unboundDiag(ruleName, id, ruleNames, helperDefNames)
 }
 
-// crossRuleDiag builds an E0502 DiagError whose primary span anchors at the
+// crossRuleDiag builds an E0502 diag.Error whose primary span anchors at the
 // selector's root ident — `base_rule` in `base_rule.when.tool_name`. The
 // rendered body retains the taxonomy terms ("cross", both rule names) the
 // existing loader_test.go substring assertions look for.
@@ -392,10 +392,10 @@ func crossRuleDiag(ruleName, otherRule, subtree string, root *ast.Ident) error {
 		},
 		Help: diag.E0502.Help,
 	}
-	return diag.NewDiagError(d, nil, nil)
+	return diag.NewError(d, nil, nil)
 }
 
-// selfRefDiag builds an E0503 DiagError whose primary span anchors at the
+// selfRefDiag builds an E0503 diag.Error whose primary span anchors at the
 // selector root ident (the rule's own name). The rendered body contains both
 // "self" and the offending subtree name ("then" or "meta") so existing
 // substring regressions still pass.
@@ -412,10 +412,10 @@ func selfRefDiag(ruleName, subtree string, root *ast.Ident) error {
 		},
 		Help: diag.E0503.Help,
 	}
-	return diag.NewDiagError(d, nil, nil)
+	return diag.NewError(d, nil, nil)
 }
 
-// unboundDiag builds an E0501 DiagError whose primary span anchors at the
+// unboundDiag builds an E0501 diag.Error whose primary span anchors at the
 // offending identifier. Help mentions the documented escape hatches — hidden
 // siblings, stdlib imports, and the curated universe builtins — so the
 // lint_diag test substring checks (`hidden` + `stdlib` / `import`) find them.
@@ -448,10 +448,10 @@ func unboundDiag(ruleName string, id *ast.Ident, ruleNames, helperDefNames map[s
 	if msg := suggest("", id.Name, local, StdlibIndex()); msg != "" {
 		d.Notes = append(d.Notes, diag.Label{Pos: id.Pos(), Len: len(id.Name), Msg: msg})
 	}
-	return diag.NewDiagError(d, nil, nil)
+	return diag.NewError(d, nil, nil)
 }
 
-// lenInWhenDiag builds an E0508 DiagError for a `len()` call inside `when`.
+// lenInWhenDiag builds an E0508 diag.Error for a `len()` call inside `when`.
 func lenInWhenDiag(ruleName string, call *ast.CallExpr) error {
 	d := diag.Diagnostic{
 		Code:     diag.E0508.Code,
@@ -465,10 +465,10 @@ func lenInWhenDiag(ruleName string, call *ast.CallExpr) error {
 		},
 		Help: diag.E0508.Help,
 	}
-	return diag.NewDiagError(d, nil, nil)
+	return diag.NewError(d, nil, nil)
 }
 
-// letInWhenDiag builds an E0506 DiagError for a `let` clause inside `when`.
+// letInWhenDiag builds an E0506 diag.Error for a `let` clause inside `when`.
 func letInWhenDiag(ruleName string, lc *ast.LetClause) error {
 	d := diag.Diagnostic{
 		Code:     diag.E0506.Code,
@@ -482,10 +482,10 @@ func letInWhenDiag(ruleName string, lc *ast.LetClause) error {
 		},
 		Help: diag.E0506.Help,
 	}
-	return diag.NewDiagError(d, nil, nil)
+	return diag.NewError(d, nil, nil)
 }
 
-// comprehensionInWhenDiag builds an E0507 DiagError for an `if` or `for`
+// comprehensionInWhenDiag builds an E0507 diag.Error for an `if` or `for`
 // comprehension inside `when`.
 func comprehensionInWhenDiag(ruleName string, comp *ast.Comprehension) error {
 	kind := "comprehension"
@@ -512,7 +512,7 @@ func comprehensionInWhenDiag(ruleName string, comp *ast.Comprehension) error {
 		},
 		Help: diag.E0507.Help,
 	}
-	return diag.NewDiagError(d, nil, nil)
+	return diag.NewError(d, nil, nil)
 }
 
 // quote wraps s in double quotes without escaping; identifier and rule names

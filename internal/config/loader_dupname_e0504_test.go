@@ -40,7 +40,7 @@ git_x: {
 
 	de, ok := recoverDiag(t, err)
 	if !ok {
-		t.Fatalf("expected err to carry *diag.DiagError via errors.As; got: %v", err)
+		t.Fatalf("expected err to carry *diag.Error via errors.As; got: %v", err)
 	}
 	if de.D.Code != "E0504" {
 		t.Errorf("diagnostic Code = %q, want %q", de.D.Code, "E0504")
@@ -126,7 +126,7 @@ Y="git_x": {
 
 	de, ok := recoverDiag(t, err)
 	if !ok {
-		t.Fatalf("expected err to carry *diag.DiagError via errors.As; got: %v", err)
+		t.Fatalf("expected err to carry *diag.Error via errors.As; got: %v", err)
 	}
 	if de.D.Code != "E0504" {
 		t.Errorf("diagnostic Code = %q, want %q", de.D.Code, "E0504")

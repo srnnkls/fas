@@ -3157,8 +3157,8 @@ func TestRun_FasLog_NonFatalOnBadDir(t *testing.T) {
 }
 
 func TestCollectDiagErrors_JoinNoDuplicate(t *testing.T) {
-	g := &diag.DiagError{D: diag.Diagnostic{Code: "E001"}}
-	p := &diag.DiagError{D: diag.Diagnostic{Code: "E002"}}
+	g := &diag.Error{D: diag.Diagnostic{Code: "E001"}}
+	p := &diag.Error{D: diag.Diagnostic{Code: "E002"}}
 
 	var diags []diag.Diagnostic
 	collectDiagErrors(errors.Join(g, p), &diags)

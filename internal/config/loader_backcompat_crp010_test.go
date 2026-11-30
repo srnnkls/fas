@@ -160,7 +160,7 @@ dup: {
 	}
 	de, ok := recoverDiag(t, err)
 	if !ok {
-		t.Fatalf("expected *diag.DiagError via errors.As; got: %v", err)
+		t.Fatalf("expected *diag.Error via errors.As; got: %v", err)
 	}
 	if de.D.Code != "E0504" {
 		t.Errorf("diagnostic Code = %q, want %q", de.D.Code, "E0504")

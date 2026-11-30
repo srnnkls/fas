@@ -230,7 +230,7 @@ func TestLoadRules_SubdirQualifiedE0504Attribution(t *testing.T) {
 
 	de, ok := recoverDiag(t, err)
 	if !ok {
-		t.Fatalf("expected err to carry *diag.DiagError; got: %v", err)
+		t.Fatalf("expected err to carry *diag.Error; got: %v", err)
 	}
 	if de.D.Code != "E0504" {
 		t.Errorf("diagnostic Code = %q, want %q", de.D.Code, "E0504")

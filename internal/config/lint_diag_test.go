@@ -22,31 +22,31 @@ func lintFixture(t *testing.T, stem, src string) string {
 }
 
 // recoverDiag walks err's tree (including errors.Join aggregates) and returns
-// the first *diag.DiagError reachable via errors.As, plus whether one was
+// the first *diag.Error reachable via errors.As, plus whether one was
 // found. Tests use this to assert on structured diagnostic content rather than
 // rendered error strings.
-func recoverDiag(t *testing.T, err error) (*diag.DiagError, bool) {
+func recoverDiag(t *testing.T, err error) (*diag.Error, bool) {
 	t.Helper()
 	if err == nil {
 		return nil, false
 	}
-	if de, ok := errors.AsType[*diag.DiagError](err); ok {
+	if de, ok := errors.AsType[*diag.Error](err); ok {
 		return de, de != nil
 	}
 	return nil, false
 }
 
-// collectDiags returns every *diag.DiagError reachable from err, including
+// collectDiags returns every *diag.Error reachable from err, including
 // those joined with errors.Join. Order follows the tree walk used by the
 // stdlib unwrap helpers.
-func collectDiags(err error) []*diag.DiagError {
-	var out []*diag.DiagError
+func collectDiags(err error) []*diag.Error {
+	var out []*diag.Error
 	var visit func(error)
 	visit = func(e error) {
 		if e == nil {
 			return
 		}
-		if de, ok := errors.AsType[*diag.DiagError](e); ok {
+		if de, ok := errors.AsType[*diag.Error](e); ok {
 			out = append(out, de)
 		}
 		// Descend through Join aggregates.
@@ -116,7 +116,7 @@ consumer_rule: {
 
 	de, ok := recoverDiag(t, err)
 	if !ok {
-		t.Fatalf("expected err to carry *diag.DiagError via errors.As; got: %v", err)
+		t.Fatalf("expected err to carry *diag.Error via errors.As; got: %v", err)
 	}
 	if de.D.Code != "E0502" {
 		t.Errorf("diagnostic Code = %q, want %q", de.D.Code, "E0502")
@@ -158,7 +158,7 @@ self_then: {
 
 	de, ok := recoverDiag(t, err)
 	if !ok {
-		t.Fatalf("expected err to carry *diag.DiagError via errors.As; got: %v", err)
+		t.Fatalf("expected err to carry *diag.Error via errors.As; got: %v", err)
 	}
 	if de.D.Code != "E0503" {
 		t.Errorf("diagnostic Code = %q, want %q", de.D.Code, "E0503")
@@ -196,7 +196,7 @@ self_meta: {
 
 	de, ok := recoverDiag(t, err)
 	if !ok {
-		t.Fatalf("expected err to carry *diag.DiagError via errors.As; got: %v", err)
+		t.Fatalf("expected err to carry *diag.Error via errors.As; got: %v", err)
 	}
 	if de.D.Code != "E0503" {
 		t.Errorf("diagnostic Code = %q, want %q", de.D.Code, "E0503")
@@ -233,7 +233,7 @@ uid_rule: {
 
 	de, ok := recoverDiag(t, err)
 	if !ok {
-		t.Fatalf("expected err to carry *diag.DiagError via errors.As; got: %v", err)
+		t.Fatalf("expected err to carry *diag.Error via errors.As; got: %v", err)
 	}
 	if de.D.Code != "E0501" {
 		t.Errorf("diagnostic Code = %q, want %q", de.D.Code, "E0501")
@@ -367,7 +367,7 @@ close_rule: {
 
 	de, ok := recoverDiag(t, err)
 	if !ok {
-		t.Fatalf("expected err to carry *diag.DiagError via errors.As; got: %v", err)
+		t.Fatalf("expected err to carry *diag.Error via errors.As; got: %v", err)
 	}
 	if de.D.Code != "E0501" {
 		t.Errorf("diagnostic Code = %q, want %q", de.D.Code, "E0501")
@@ -424,7 +424,7 @@ func TestLoadRules_LintDiag_ExcludedUniverseBuiltins_EmitsE0501(t *testing.T) {
 
 			de, ok := recoverDiag(t, err)
 			if !ok {
-				t.Fatalf("excluded builtin %q: expected err to carry *diag.DiagError; got: %v", tc.name, err)
+				t.Fatalf("excluded builtin %q: expected err to carry *diag.Error; got: %v", tc.name, err)
 			}
 			if de.D.Code != "E0501" {
 				t.Errorf("excluded builtin %q: diagnostic Code = %q, want %q", tc.name, de.D.Code, "E0501")
@@ -435,7 +435,7 @@ func TestLoadRules_LintDiag_ExcludedUniverseBuiltins_EmitsE0501(t *testing.T) {
 
 // TestLoadRules_LintDiag_MultipleViolations_JoinedAndRecoverable pins that a
 // file with several independent lint failures surfaces all of them through
-// errors.Join; errors.As recovers each as its own *diag.DiagError.
+// errors.Join; errors.As recovers each as its own *diag.Error.
 //
 // This rides on the T4 plumbing: the loader aggregates per-rule failures into
 // a joined error so callers see the full picture in one pass.
@@ -521,7 +521,7 @@ len_rule: {
 
 	de, ok := recoverDiag(t, err)
 	if !ok {
-		t.Fatalf("expected err to carry *diag.DiagError via errors.As; got: %v", err)
+		t.Fatalf("expected err to carry *diag.Error via errors.As; got: %v", err)
 	}
 	if de.D.Code != "E0508" {
 		t.Errorf("diagnostic Code = %q, want %q", de.D.Code, "E0508")
@@ -558,7 +558,7 @@ let_rule: {
 
 	de, ok := recoverDiag(t, err)
 	if !ok {
-		t.Fatalf("expected err to carry *diag.DiagError via errors.As; got: %v", err)
+		t.Fatalf("expected err to carry *diag.Error via errors.As; got: %v", err)
 	}
 	if de.D.Code != "E0506" {
 		t.Errorf("diagnostic Code = %q, want %q", de.D.Code, "E0506")
@@ -604,7 +604,7 @@ if_rule: {
 
 	de, ok := recoverDiag(t, err)
 	if !ok {
-		t.Fatalf("expected err to carry *diag.DiagError via errors.As; got: %v", err)
+		t.Fatalf("expected err to carry *diag.Error via errors.As; got: %v", err)
 	}
 	if de.D.Code != "E0507" {
 		t.Errorf("diagnostic Code = %q, want %q", de.D.Code, "E0507")
@@ -647,7 +647,7 @@ for_rule: {
 
 	de, ok := recoverDiag(t, err)
 	if !ok {
-		t.Fatalf("expected err to carry *diag.DiagError via errors.As; got: %v", err)
+		t.Fatalf("expected err to carry *diag.Error via errors.As; got: %v", err)
 	}
 	if de.D.Code != "E0507" {
 		t.Errorf("diagnostic Code = %q, want %q", de.D.Code, "E0507")

@@ -1332,7 +1332,7 @@ func runVet(stdout, stderr io.Writer, args []string) int {
 
 // renderVetErrors writes validation errors through the format-aware renderer
 // when possible, falling back to plain text for non-diagnostic errors. It
-// handles errors.Join aggregates by collecting all embedded DiagErrors.
+// handles errors.Join aggregates by collecting all embedded diag.Error values.
 func renderVetErrors(w io.Writer, err error, format outputFormat) {
 	if format == formatText || format == formatUnset {
 		errorln(w, err)
@@ -1364,7 +1364,7 @@ func collectDiagErrors(err error, dst *[]diag.Diagnostic) {
 		}
 		return
 	}
-	if de, ok := errors.AsType[*diag.DiagError](err); ok {
+	if de, ok := errors.AsType[*diag.Error](err); ok {
 		*dst = append(*dst, de.D)
 	}
 }

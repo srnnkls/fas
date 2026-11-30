@@ -8,7 +8,7 @@ import (
 	"github.com/srnnkls/fas/internal/diag"
 )
 
-func noteMessages(de *diag.DiagError) []string {
+func noteMessages(de *diag.Error) []string {
 	out := make([]string, 0, len(de.D.Notes))
 	for _, n := range de.D.Notes {
 		out = append(out, n.Msg)
@@ -16,7 +16,7 @@ func noteMessages(de *diag.DiagError) []string {
 	return out
 }
 
-func hasNote(de *diag.DiagError, want string) bool {
+func hasNote(de *diag.Error, want string) bool {
 	return slices.Contains(noteMessages(de), want)
 }
 
