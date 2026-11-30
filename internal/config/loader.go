@@ -25,6 +25,7 @@ import (
 // ActionKind identifies which gate or effect an action represents.
 type ActionKind string
 
+// The action kinds a rule's `then` clause names.
 const (
 	ActionDeny   ActionKind = "deny"
 	ActionAsk    ActionKind = "ask"
@@ -145,12 +146,12 @@ func LoadRulesWith(dir string, opts LoadOptions) ([]Rule, []string, error) {
 
 	pkgs := make([]packageOrigins, 0, len(pkgDirs))
 	for _, pkgDir := range pkgDirs {
-		pkg, err := parsePackageDir(dir, pkgDir)
-		if err != nil {
-			return nil, nil, err
+		pkg, found, parseErr := parsePackageDir(dir, pkgDir)
+		if parseErr != nil {
+			return nil, nil, parseErr
 		}
-		if pkg != nil {
-			pkgs = append(pkgs, *pkg)
+		if found {
+			pkgs = append(pkgs, pkg)
 		}
 	}
 
@@ -198,7 +199,7 @@ func discoverPackageDirs(root string, follow bool) (dirs, skipped []string, err 
 			}
 			rel, err := filepath.Rel(physical, p)
 			if err != nil {
-				return err
+				return fmt.Errorf("relate %s to %s: %w", p, physical, err)
 			}
 			lp := filepath.Join(logical, rel)
 			if lp != root && (d.IsDir() || d.Type()&fs.ModeSymlink != 0) && isPrunedDir(d.Name()) {
@@ -218,7 +219,7 @@ func discoverPackageDirs(root string, follow bool) (dirs, skipped []string, err 
 					}
 					target, err := filepath.EvalSymlinks(p)
 					if err != nil {
-						return err
+						return fmt.Errorf("resolve symlink %s: %w", p, err)
 					}
 					if _, ok := visited[target]; ok {
 						return nil
@@ -262,11 +263,11 @@ type packageOrigins struct {
 
 // parsePackageDir reads and parses the `.cue` files directly in pkgDir into a
 // package, assigning per-dir virtual names and sorting by module-relative path.
-// It returns nil if the dir holds no rule files.
-func parsePackageDir(rootDir, pkgDir string) (*packageOrigins, error) {
+// found is false when the dir holds no rule files.
+func parsePackageDir(rootDir, pkgDir string) (pkg packageOrigins, found bool, err error) {
 	entries, err := os.ReadDir(pkgDir)
 	if err != nil {
-		return nil, fmt.Errorf("read rules dir %s: %w", pkgDir, err)
+		return packageOrigins{}, false, fmt.Errorf("read rules dir %s: %w", pkgDir, err)
 	}
 
 	names := make([]string, 0, len(entries))
@@ -282,20 +283,20 @@ func parsePackageDir(rootDir, pkgDir string) (*packageOrigins, error) {
 	slices.Sort(names)
 
 	if len(names) == 0 {
-		return nil, nil
+		return packageOrigins{}, false, nil
 	}
 
 	origins := make([]fileOrigin, 0, len(names))
 	for _, name := range names {
 		rulePath := filepath.Join(pkgDir, name)
-		src, err := os.ReadFile(rulePath)
+		src, err := os.ReadFile(rulePath) //nolint:gosec // G304: rulePath is a rule file in the user's configured rules directory
 		if err != nil {
-			return nil, fmt.Errorf("read %s: %w", rulePath, err)
+			return packageOrigins{}, false, fmt.Errorf("read %s: %w", rulePath, err)
 		}
 
 		origin, err := parseFileOrigin(rulePath, src)
 		if err != nil {
-			return nil, err
+			return packageOrigins{}, false, err
 		}
 		origins = append(origins, origin)
 	}
@@ -306,7 +307,7 @@ func parsePackageDir(rootDir, pkgDir string) (*packageOrigins, error) {
 		return CompareModulePath(moduleRelPath(rootDir, a.path), moduleRelPath(rootDir, b.path))
 	})
 
-	return &packageOrigins{subpath: packageSubpath(rootDir, pkgDir), origins: origins}, nil
+	return packageOrigins{subpath: packageSubpath(rootDir, pkgDir), origins: origins}, true, nil
 }
 
 // packageSubpath maps a package dir to its slash-separated module-relative
@@ -721,7 +722,7 @@ func extractPackageRules(dir string, ruleDef, merged cue.Value, origins []fileOr
 // rule corpus). The depth guard is a cheap backstop against pathological nesting.
 func whenFieldErr(v cue.Value, depth int) error {
 	if err := v.Err(); err != nil {
-		return err
+		return err //nolint:wrapcheck // wrapFieldLoadError reads the CUE error's positions; a wrapper would hide them
 	}
 	if depth > 64 {
 		return nil
@@ -810,7 +811,7 @@ func buildStdlibOverlay() (map[string]load.Source, error) {
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("walk embedded stdlib: %w", err)
 	}
 	if len(overlay) == 0 {
 		return nil, errors.New("embedded fas stdlib is empty")
@@ -1082,10 +1083,10 @@ func readInt(v cue.Value, field string, dst *int) error {
 func decodeMap(v cue.Value) (map[string]any, error) {
 	var raw any
 	if err := v.Decode(&raw); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("decode map: %w", err)
 	}
 	if raw == nil {
-		return nil, nil
+		return nil, nil //nolint:nilnil // a CUE null decodes to a nil map, which callers store as no value
 	}
 	m, ok := raw.(map[string]any)
 	if !ok {

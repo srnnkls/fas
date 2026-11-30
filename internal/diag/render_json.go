@@ -2,6 +2,7 @@ package diag
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 
 	"cuelang.org/go/cue/token"
@@ -59,9 +60,10 @@ func severityString(s Severity) string {
 		return "warning"
 	case SeverityNote:
 		return "note"
-	default:
+	case SeverityError:
 		return "error"
 	}
+	return "error"
 }
 
 // severityFromString inverts severityString. Unknown inputs default to
@@ -112,7 +114,7 @@ func RenderJSON(d Diagnostic) []byte {
 func RenderJSONStream(w io.Writer, diags []Diagnostic) error {
 	for i := range diags {
 		if _, err := w.Write(RenderJSON(diags[i])); err != nil {
-			return err
+			return fmt.Errorf("write diagnostic: %w", err)
 		}
 	}
 	return nil
@@ -169,7 +171,7 @@ func (d *Diagnostic) UnmarshalJSON(data []byte) error {
 		Help     string         `json:"help"`
 	}
 	if err := json.Unmarshal(data, &w); err != nil {
-		return err
+		return fmt.Errorf("decode diagnostic: %w", err)
 	}
 	d.Code = w.Code
 	d.Severity = severityFromString(w.Severity)

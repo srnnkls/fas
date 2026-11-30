@@ -165,9 +165,10 @@ func sarifLevel(s Severity) string {
 		return "warning"
 	case SeverityNote:
 		return "note"
-	default:
+	case SeverityError:
 		return "error"
 	}
+	return "error"
 }
 
 func sarifMessageText(d Diagnostic) string {

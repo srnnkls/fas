@@ -16,8 +16,10 @@ type Pi struct{}
 
 var _ Adapter = Pi{}
 
+// Name returns the harness identifier used to select this adapter on the CLI.
 func (Pi) Name() string { return "pi" }
 
+// AllowsModify is true: the pi/omp extension replaces tool arguments with updated_input.
 func (Pi) AllowsModify() bool { return true }
 
 var piToolNames = map[string]string{
@@ -30,6 +32,7 @@ var piToolNames = map[string]string{
 	"glob":  "Glob",
 }
 
+// ParseInput normalizes a pi/omp extension payload into envelope.Input.
 func (Pi) ParseInput(raw json.RawMessage) (*envelope.Input, error) {
 	trimmed := bytes.TrimSpace(raw)
 	if len(trimmed) == 0 || trimmed[0] != '{' {
@@ -72,11 +75,12 @@ type piResponse struct {
 	AdditionalContext string          `json:"additional_context,omitempty"`
 }
 
+// RenderOutput renders an OutputEnvelope as a pi/omp extension response.
 func (Pi) RenderOutput(out envelope.OutputEnvelope, event string) (json.RawMessage, error) {
 	var resp piResponse
 	switch event {
 	case "PreToolUse":
-		switch out.Category {
+		switch out.Category { //nolint:exhaustive // Blocking shares the default so an unknown category fails closed
 		case envelope.Allowing:
 			if len(out.UpdatedInput) > 0 {
 				resp.Decision = "allow"
@@ -93,5 +97,5 @@ func (Pi) RenderOutput(out envelope.OutputEnvelope, event string) (json.RawMessa
 	case "PostToolUse":
 		resp.AdditionalContext = out.AdditionalContext
 	}
-	return json.Marshal(resp)
+	return renderJSON(resp)
 }

@@ -78,7 +78,7 @@ func regexDiverge(pattern, input string) int {
 func enumerateAtoms(subs []*syntax.Regexp) ([]*syntax.Regexp, bool) {
 	out := make([]*syntax.Regexp, 0, len(subs))
 	for _, s := range subs {
-		switch s.Op {
+		switch s.Op { //nolint:exhaustive // syntax.Op is regexp/syntax's open operator set; every other op is kept as one atom
 		case syntax.OpAlternate, syntax.OpCapture:
 			return nil, false
 		case syntax.OpLiteral:

@@ -140,7 +140,7 @@ func run(stdin io.Reader, stdout, stderr io.Writer, args []string) int {
 	projectRules, _ = shadowProjectRules(globalRules, projectRules)
 	rec.SetRules(ruleIDs(globalRules), ruleIDs(projectRules))
 
-	if err := checkAdapterCapabilities(ad, globalRules, projectRules); err != nil {
+	if err = checkAdapterCapabilities(ad, globalRules, projectRules); err != nil {
 		errorln(stderr, err)
 		return exitWithLog(rec, 1)
 	}
@@ -264,7 +264,7 @@ func runExplain(stdin io.Reader, stdout, stderr io.Writer, args []string) int {
 		return 2
 	}
 
-	if err := checkAdapterCapabilities(ad, []config.Rule{resolved}); err != nil {
+	if err = checkAdapterCapabilities(ad, []config.Rule{resolved}); err != nil {
 		errorln(stderr, err)
 		return 2
 	}
@@ -323,7 +323,7 @@ func writeExplainDiagnostics(w io.Writer, diags []diag.Diagnostic, format output
 		_ = diag.RenderJSONStream(w, diags)
 	case formatSARIF:
 		_, _ = w.Write(diag.RenderSARIF(diags))
-	default:
+	case formatUnset, formatText:
 		palette := paletteFor(color, isTTY(os.Stderr), os.Getenv("NO_COLOR"))
 		src := primeFileCache(rules)
 		for i := range diags {
@@ -439,9 +439,10 @@ func (f *explainFlag) String() string {
 		return "fired"
 	case explainBoth:
 		return "both"
-	default:
+	case explainOff:
 		return ""
 	}
+	return ""
 }
 
 func (f *explainFlag) Set(raw string) error {
@@ -565,9 +566,10 @@ func (f *formatFlag) String() string {
 		return "json"
 	case formatSARIF:
 		return "sarif"
-	default:
+	case formatUnset, formatText:
 		return "text"
 	}
+	return "text"
 }
 
 func (f *formatFlag) Set(raw string) error {
@@ -597,9 +599,10 @@ func (f *colorFlag) String() string {
 		return "always"
 	case colorNever:
 		return "never"
-	default:
+	case colorUnset, colorAuto:
 		return "auto"
 	}
+	return "auto"
 }
 
 func (f *colorFlag) Set(raw string) error {
@@ -673,6 +676,7 @@ func paletteFor(mode colorMode, tty bool, noColorEnv string) diag.Palette {
 		return diag.ANSIPalette{}
 	case colorNever:
 		return diag.NoColorPalette{}
+	case colorUnset, colorAuto:
 	}
 	if tty && noColorEnv == "" {
 		return diag.ANSIPalette{}
@@ -735,7 +739,7 @@ func parseFlags(args []string, stderr io.Writer) (cliOptions, bool, error) {
 		if errors.Is(err, flag.ErrHelp) {
 			return opts, true, nil
 		}
-		return opts, false, err
+		return opts, false, fmt.Errorf("parse flags: %w", err)
 	}
 	set, serr := common.applySettings(fs)
 	if serr != nil {
@@ -819,7 +823,7 @@ func colorSetting(s config.Settings) string {
 func defaultGlobalConfigDir() (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("locate global config: %w", err)
 	}
 	return filepath.Join(home, defaultGlobalRulesSubpath), nil
 }
@@ -1062,7 +1066,7 @@ func writeDiagnostics(w io.Writer, diags []diag.Diagnostic, format outputFormat,
 		_ = diag.RenderJSONStream(w, diags)
 	case formatSARIF:
 		_, _ = w.Write(diag.RenderSARIF(diags))
-	default:
+	case formatUnset, formatText:
 		palette := paletteFor(color, isTTY(os.Stderr), os.Getenv("NO_COLOR"))
 		src := primeFileCache(ruleSets...)
 		for i := range diags {
@@ -1090,7 +1094,7 @@ func primeFileCache(ruleSets ...[]config.Rule) *diag.FileCache {
 				continue
 			}
 			seen[path] = struct{}{}
-			data, err := os.ReadFile(path)
+			data, err := os.ReadFile(path) //nolint:gosec // G304: path names a rule file the user configured
 			if err != nil {
 				continue
 			}
@@ -1314,7 +1318,7 @@ func runVet(stdout, stderr io.Writer, args []string) int {
 		renderVetSummaryJSON(stdout, globalIDs, projectIDs, shadowedIDs)
 	case formatSARIF:
 		_, _ = stdout.Write(diag.RenderSARIF(nil))
-	default:
+	case formatUnset, formatText:
 		_, _ = fmt.Fprintf(stdout, "ok: %d rules loaded (global: %d, project: %d)\n",
 			total, len(globalIDs), len(projectIDs))
 		for _, id := range globalIDs {
@@ -1334,10 +1338,6 @@ func runVet(stdout, stderr io.Writer, args []string) int {
 // when possible, falling back to plain text for non-diagnostic errors. It
 // handles errors.Join aggregates by collecting all embedded diag.Error values.
 func renderVetErrors(w io.Writer, err error, format outputFormat) {
-	if format == formatText || format == formatUnset {
-		errorln(w, err)
-		return
-	}
 	var diags []diag.Diagnostic
 	collectDiagErrors(err, &diags)
 	if len(diags) == 0 {
@@ -1345,6 +1345,8 @@ func renderVetErrors(w io.Writer, err error, format outputFormat) {
 		return
 	}
 	switch format {
+	case formatUnset, formatText:
+		errorln(w, err)
 	case formatJSON:
 		_ = diag.RenderJSONStream(w, diags)
 	case formatSARIF:

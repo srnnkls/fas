@@ -1,6 +1,7 @@
 package evaluator
 
 import (
+	"fmt"
 	"math"
 	"sort"
 
@@ -222,7 +223,7 @@ func numericFloat(v cue.Value) (float64, error) {
 	}
 	i, err := v.Int64()
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("read number: %w", err)
 	}
 	return float64(i), nil
 }

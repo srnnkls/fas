@@ -156,7 +156,7 @@ var contextEvents = map[string]bool{
 // silently dropped: CC has no consumer for it (see AllowsModify).
 func (ClaudeCode) RenderOutput(out envelope.OutputEnvelope, hookEventName string) (json.RawMessage, error) {
 	if contextEvents[hookEventName] {
-		return json.Marshal(ccContextResponse{HookSpecificOutput: ccContextOutput{
+		return renderJSON(ccContextResponse{HookSpecificOutput: ccContextOutput{
 			HookEventName:     hookEventName,
 			AdditionalContext: out.AdditionalContext,
 		}})
@@ -182,7 +182,7 @@ func (ClaudeCode) RenderOutput(out envelope.OutputEnvelope, hookEventName string
 		hso.AgentMessage = out.AgentReason
 	}
 
-	return json.Marshal(ccResponse{HookSpecificOutput: hso})
+	return renderJSON(ccResponse{HookSpecificOutput: hso})
 }
 
 func permissionDecisionFor(c envelope.Category) string {

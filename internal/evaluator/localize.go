@@ -234,7 +234,7 @@ func regexSubReason(patternExpr ast.Expr, input cue.Value) diag.Reason {
 // boundOpString maps a CUE bound token to its canonical literal form. The
 // bool result signals whether the token is one of the five bound operators.
 func boundOpString(op token.Token) (string, bool) {
-	switch op {
+	switch op { //nolint:exhaustive // token.Token spans every CUE token; only the five bound operators map to a literal
 	case token.GEQ:
 		return ">=", true
 	case token.LEQ:

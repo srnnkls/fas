@@ -69,7 +69,7 @@ func (c *FileCache) load(filename string) ([]string, bool) {
 	if lines, ok := c.sources[filename]; ok {
 		return lines, true
 	}
-	data, err := os.ReadFile(filename)
+	data, err := os.ReadFile(filename) //nolint:gosec // G304: filename is a rule source a diagnostic points into
 	if err != nil {
 		return nil, false
 	}

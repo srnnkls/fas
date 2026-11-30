@@ -431,9 +431,10 @@ func severityWord(s Severity) string {
 		return "warning"
 	case SeverityNote:
 		return "note"
-	default:
+	case SeverityError:
 		return "error"
 	}
+	return "error"
 }
 
 func locationLine(primary Label, lineNum, col int, ok bool, palette Palette) string {
