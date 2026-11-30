@@ -127,7 +127,7 @@ func locationFromLabel(l Label) locationWire {
 	if !p.IsValid() {
 		return locationWire{}
 	}
-	return locationWire{File: p.Filename(), Line: p.Line(), Col: p.Column()}
+	return locationWire{File: displayPath(p.Filename()), Line: p.Line(), Col: p.Column()}
 }
 
 // labelToWire converts a Label to its Diagnostic-envelope form. Reason

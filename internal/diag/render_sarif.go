@@ -186,7 +186,7 @@ func locationFromPos(p token.Pos, length int) (sarifLocation, bool) {
 	}
 	return sarifLocation{
 		PhysicalLocation: &sarifPhysicalLocation{
-			ArtifactLocation: sarifArtifactLocation{URI: p.Filename()},
+			ArtifactLocation: sarifArtifactLocation{URI: displayPath(p.Filename())},
 			Region: sarifRegion{
 				StartLine:   p.Line(),
 				StartColumn: p.Column(),

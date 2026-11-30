@@ -287,7 +287,7 @@ func renderProvenance(v Provenance) reasonRender {
 	}
 	return reasonRender{
 		footers: []string{fmt.Sprintf("= note: constraint introduced at %s:%d:%d",
-			v.Span.File, v.Span.Line, v.Span.Col)},
+			displayPath(v.Span.File), v.Span.Line, v.Span.Col)},
 	}
 }
 

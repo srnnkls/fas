@@ -1,6 +1,7 @@
 package diag
 
 import (
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -444,8 +445,14 @@ func locationLine(primary Label, lineNum, col int, ok bool, palette Palette) str
 	if !ok {
 		return "  --> position unknown"
 	}
-	coords := primary.Pos.Filename() + ":" + strconv.Itoa(lineNum) + ":" + strconv.Itoa(col)
+	coords := displayPath(primary.Pos.Filename()) + ":" + strconv.Itoa(lineNum) + ":" + strconv.Itoa(col)
 	return "  --> " + palette.Location(coords)
+}
+
+// displayPath renders a source file name with forward slashes, so
+// diagnostics read the same on every OS and SARIF URIs stay valid.
+func displayPath(name string) string {
+	return filepath.ToSlash(name)
 }
 
 func carets(n int) string {
