@@ -259,20 +259,28 @@ func shellScript(args []*syntax.Word) (string, bool) {
 // scriptText renders a script word as the shell would see it after quote
 // removal; expansions stay unexpanded for the nested parse.
 func scriptText(w *syntax.Word) string {
-	if value, ok := literalWord(w); ok {
-		return value
-	}
 	var buf bytes.Buffer
 	for _, part := range w.Parts {
-		if dq, ok := part.(*syntax.DblQuoted); ok {
-			for _, inner := range dq.Parts {
-				_ = syntax.NewPrinter().Print(&buf, inner)
-			}
+		dq, ok := part.(*syntax.DblQuoted)
+		if !ok {
+			writeUnquoted(&buf, part, part)
 			continue
 		}
-		_ = syntax.NewPrinter().Print(&buf, part)
+		for _, inner := range dq.Parts {
+			writeUnquoted(&buf, &syntax.DblQuoted{Parts: []syntax.WordPart{inner}}, inner)
+		}
 	}
 	return buf.String()
+}
+
+// writeUnquoted writes the value of a quoted part, or its source when the part
+// expands.
+func writeUnquoted(buf *bytes.Buffer, quoted, source syntax.WordPart) {
+	if value, ok := literalWord(&syntax.Word{Parts: []syntax.WordPart{quoted}}); ok {
+		buf.WriteString(value)
+		return
+	}
+	_ = syntax.NewPrinter().Print(buf, source)
 }
 
 func mergeParsed(out *Parsed, nested Parsed) {
@@ -403,6 +411,10 @@ func commandPrefixArgs(command string, args []string) int {
 }
 
 func literalWord(w *syntax.Word) (string, bool) {
+	// A lone bracket is the test command; a pattern needs the closing one.
+	if w.Lit() == "[" {
+		return "[", true
+	}
 	literal := true
 	syntax.Walk(w, func(node syntax.Node) bool {
 		switch n := node.(type) {
