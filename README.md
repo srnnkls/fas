@@ -98,7 +98,7 @@ fas eval --harness claude < event.json
 
 ## Organizing rules
 
-A rules directory is loaded as CUE **packages**, recursively. Each directory
+A rules directory is loaded as CUE packages, recursively. Each directory
 of `.cue` files is one package; subdirectories are separate, independent
 packages. This lets a tree split rules by category and share schema between
 them:
@@ -116,22 +116,22 @@ them:
 
 Loading rules:
 
-- **Every `.cue` file in a directory shares one package.** The `package`
+- Every `.cue` file in a directory shares one package. The `package`
   clause is optional: files that omit it (or use `package _`) adopt the
   directory's canonical package — the single explicit name declared in the
-  directory, or `rules` by default. Only **two or more different explicit**
+  directory, or `rules` by default. Two or more different explicit
   package names in one directory are a load error (`E0505`, naming the
   offending files). Files in a package share scope — a hidden `_helper` or a
   `#Def` declared in one file is visible to its siblings. (Declare an explicit
   `package <name>` matching the directory for a package you intend to *import*,
   such as `schema/`.)
-- **Subdirectories are independent packages**, loaded recursively. The same
+- Subdirectories are independent packages, loaded recursively. The same
   rule name may appear in different packages; a duplicate top-level rule name
   *within* one package (across its files) is a load error (`E0504`).
-- **Pruned paths.** Dotfile dirs (`.x`), underscore dirs (`_x`), and `cue.mod`
-  are skipped with their subtrees; non-`.cue` files are ignored.
-- **Total order.** Rules load in a stable order: by module-relative directory
-  (lexical), then filename (lexical), then declaration order within a file.
+- Dotfile dirs (`.x`), underscore dirs (`_x`), and `cue.mod` are skipped with
+  their subtrees; non-`.cue` files are ignored.
+- Rules load in a stable order: by module-relative directory (lexical), then
+  filename (lexical), then declaration order within a file.
 
 ### Sharing schema
 
@@ -168,15 +168,14 @@ protect_system_paths: {
 }
 ```
 
-**Visibility caveat.** Only `#defs` cross a package boundary. A `_hidden` field
-is package-private — it is *not* visible to an importing package, and every
-regular top-level field is extracted as a **rule**. A shared-defs package must
-therefore expose `#defs`, not regular fields. (Same-package files still share
-`_hidden` helpers; only *cross-package* sharing requires `#defs`.)
+Only `#defs` cross a package boundary. A `_hidden` field is package-private —
+it is *not* visible to an importing package, and every regular top-level field
+is extracted as a rule. A shared-defs package must therefore expose `#defs`, not
+regular fields. (Same-package files still share `_hidden` helpers; only
+*cross-package* sharing requires `#defs`.)
 
-Layering global and project rule sets — `replace`, `extend`, `disable`, and
-cross-layer precedence — is a separate concern; see the rule-precedence model.
-This section covers only how rules are organized *within* one layer.
+[Layering](GUIDE.md#layering-global-and-project) explains how global and
+project rule sets combine.
 
 ## Pipeline
 
@@ -269,7 +268,7 @@ Approve the hook in Codex's interactive hooks-review screen before using it.
 An untrusted hook is skipped silently. Project-local `.codex/hooks.json` also
 requires the project to have `trust_level = "trusted"` in Codex's `config.toml`.
 
-Under Codex, an `ask` rule **blocks**, just like `deny`: the supported protocol
+Under Codex, an `ask` rule blocks, just like `deny`: the supported protocol
 has no ask response. Confirmable behavior needs a Codex-specific allow rule;
 do not assume Claude Code's confirmation semantics carry over. Payload
 rewrites (`modify`) are rejected when loading rules for this harness.
