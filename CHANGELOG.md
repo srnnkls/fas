@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-alpha.17](https://github.com/srnnkls/fas/compare/v0.1.0-alpha.16...v0.1.0-alpha.17) (2026-12-28)
+
+
+### Bug Fixes
+
+* **parser:** read quoted and bracketed words in nested scripts ([#49](https://github.com/srnnkls/fas/issues/49)) ([68f5586](https://github.com/srnnkls/fas/commit/68f5586483920b66490771d101a8f0e6cfd8364a))
+
 ## [0.1.0-alpha.16](https://github.com/srnnkls/fas/compare/v0.1.0-alpha.15...v0.1.0-alpha.16) (2026-12-28)
 
 
