@@ -91,6 +91,9 @@ func TestBash_Calls_NestedShellScript(t *testing.T) {
 		`sudo bash -o pipefail -c "rm -rf $HOME"`: {"$HOME"},
 		`zsh -c 'sh -c "rm -f a"'`:                {"a"},
 		`env X=1 bash -ec -- 'rm -rf dist; ls'`:   {"dist"},
+		`bash -c 'rm -rf '"$dir"'/old'`:           {"$dir/old"},
+		`bash -c $'cd /tmp\nrm '"$file"`:          {"$file"},
+		`bash -c "cd $dir; rm \"a b\" c"`:         {"a b", "c"},
 	}
 	for command, want := range cases {
 		got := parser.ParseBash(command)
@@ -101,6 +104,24 @@ func TestBash_Calls_NestedShellScript(t *testing.T) {
 		}
 		if diff := cmp.Diff(want, rm.Targets); diff != "" {
 			t.Errorf("%s: rm targets (-want +got):\n%s", command, diff)
+		}
+	}
+}
+
+func TestBash_NestedShellScriptResolution(t *testing.T) {
+	cases := map[string]bool{
+		`bash -c '[ -f a.txt ] && ls'`:         true,
+		`bash -c 'cd '"$dir"' && ls'`:          true,
+		`bash -c "cd $dir; echo \"\$(date)\""`: true,
+		`bash -c '[a-z]* a.txt'`:               false,
+		`bash -c "$dir/run.sh"`:                false,
+		`bash -c "cd $dir; \$TOOL run"`:        false,
+		`bash -c 'echo "open'`:                 false,
+	}
+	for command, want := range cases {
+		reasons, unresolved := parser.ParseBash(command).Attributes[parser.UnresolvedScript]
+		if unresolved == want {
+			t.Errorf("%s: resolved = %t, want %t (%v)", command, !unresolved, want, reasons)
 		}
 	}
 }
