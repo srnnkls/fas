@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-alpha.16](https://github.com/srnnkls/fas/compare/v0.1.0-alpha.15...v0.1.0-alpha.16) (2026-12-28)
+
+
+### Bug Fixes
+
+* **parser:** parse the -c script of nested shells ([#41](https://github.com/srnnkls/fas/issues/41)) ([8d09171](https://github.com/srnnkls/fas/commit/8d09171dda8b557fd34213cb9e0c2cea107c4376))
+
 ## [0.1.0-alpha.15](https://github.com/srnnkls/fas/compare/v0.1.0-alpha.14...v0.1.0-alpha.15) (2026-10-16)
 
 
